@@ -5,6 +5,7 @@ import { CacheRender } from "./CacheRenderBundle";
 import { CacheRenderReference, CacheRenderSpotAnim } from "./CacheRenderReference";
 import { Model } from "./Model";
 import { ClickboxController } from "./utils/clickbox";
+import { materialGroups } from "./utils/materialGroups";
 import { drawLineOnTop, GROUND_OVERLAY_Y, GroundOverlayRenderOrder } from "./RenderUtils";
 import { Settings } from "../Settings";
 import type { CacheRenderAnimation, CacheRenderPayload, CacheRenderRawFrame } from "../../cache-render-format";
@@ -302,7 +303,10 @@ export class CacheRenderModel implements Model, RenderableListener {
       });
       if (payload.textureIds?.length) {
         geometry.clearGroups();
-        for (let vertex = 0; vertex < payload.textureIds.length; vertex += 3) geometry.addGroup(vertex, 3, textureMaterial.get(payload.textureIds[vertex]) ?? 0);
+        // Adjacent faces using the same material can share a draw call. Keep
+        // index order intact, including for models with animated face alpha.
+        materialGroups(payload.textureIds, textureMaterial, geometry.getIndex()!.array)
+          .forEach(({ start, count, materialIndex }) => geometry.addGroup(start, count, materialIndex));
       }
       const mesh = new THREE.Mesh(geometry, materials.length > 1 ? materials : materials[0]);
       const modelScale = payload.scale ?? 1;

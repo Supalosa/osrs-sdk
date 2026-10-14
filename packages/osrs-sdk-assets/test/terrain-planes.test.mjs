@@ -6,6 +6,10 @@ import { mergeAssets } from "../src/manifest.mts";
 
 const reference = JSON.parse(readFileSync(new URL("./fixtures/terrain-tiles.json", import.meta.url), "utf8"));
 const grid = (size, make) => Array.from({ length: size }, () => Array.from({ length: size }, make));
+// Spatial partitioning can reorder whole triangles, but must retain each
+// triangle's coordinates and winding exactly.
+const triangles = positions => Array.from({ length: positions.length / 9 }, (_, i) =>
+  positions.slice(i * 9, i * 9 + 9)).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
 async function extractTerrain(tiles, heights) {
   class TestCache {
@@ -50,7 +54,7 @@ for (const fixture of reference.cases) {
     heights[1][fixture.x + 1][fixture.y] = se;
     heights[1][fixture.x + 1][fixture.y + 1] = ne;
     heights[1][fixture.x][fixture.y + 1] = nw;
-    assert.deepEqual(await extractTerrain(tiles, heights), fixture.expected);
+    assert.deepEqual(triangles(await extractTerrain(tiles, heights)), triangles(fixture.expected));
   });
 }
 
@@ -64,6 +68,9 @@ test("both floors use plane-0 origin; unauthored upper tiles remain empty", asyn
   tiles[1][20][52] = { underlayId: 1 };
   const both = await extractTerrain(tiles, heights);
   assert.equal(both.length, 36);
-  assert.deepEqual(both.slice(0, ground.length), ground);
-  assert.deepEqual([...new Set(both.slice(ground.length).filter((_, i) => i % 3 === 1))], [3.998]);
+  const faces = triangles(both);
+  assert.deepEqual(faces.filter(face => face[1] === -0.002), triangles(ground));
+  const upper = faces.filter(face => face[1] !== -0.002).flat();
+  assert.equal(upper.length, ground.length);
+  assert.deepEqual([...new Set(upper.filter((_, i) => i % 3 === 1))], [3.998]);
 });

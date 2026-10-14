@@ -1,0 +1,308 @@
+{
+  "engine": "151.0.7922.34",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "backend": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "canvas": {
+    "width": 1200,
+    "height": 1024
+  },
+  "settings": {
+    "antiDrag": 5,
+    "chunkDebug": false,
+    "tileCollisionDebug": false,
+    "relaxCameraPitch": false,
+    "combat_key": "F5",
+    "displayFeedback": true,
+    "displayBossHealthBar": true,
+    "displayClickboxes": false,
+    "displayMobLoS": false,
+    "displayPlayerLoS": false,
+    "displayXpDrops": true,
+    "equipment_key": "F1",
+    "entityIndicatorColor": "#FFFFFF",
+    "entityIndicatorEnabled": true,
+    "inputDelay": 0,
+    "inventory_key": "F4",
+    "loadout": "max_tbow_speed",
+    "customLoadout": null,
+    "lockPOV": false,
+    "maxUiScale": 1,
+    "menuVisible": true,
+    "metronome": false,
+    "northPillar": true,
+    "onTask": false,
+    "player_stats": {
+      "attack": 99,
+      "strength": 99,
+      "defence": 99,
+      "range": 99,
+      "magic": 99,
+      "hitpoint": 99,
+      "agility": 99,
+      "prayer": 99,
+      "run": 10000,
+      "specialAttack": 100
+    },
+    "playsAreaAudio": false,
+    "playsAudio": false,
+    "prayer_key": "F3",
+    "renderFps": 0,
+    "rotated": "north",
+    "smoothCacheAnimations": true,
+    "southPillar": true,
+    "spellbook_key": "F2",
+    "tile_markers": null,
+    "tileMarkerColor": "#FF0000",
+    "targetTileColor": "#FFFFFF",
+    "targetTileEnabled": true,
+    "trueTileColor": "#00FFFF",
+    "trueTileEnabled": false,
+    "hoveredTileColor": "#FFFFFF",
+    "hoveredTileEnabled": true,
+    "hideDeadNpcs": false,
+    "use3dView": true,
+    "westPillar": true,
+    "zoomScale": 1
+  },
+  "meshes": [
+    {
+      "triangles": 20807,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 20470,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 20247,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 19923,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 19207,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 18244,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 17556,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 17549,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 17495,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 17470,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 17313,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 16824,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 16616,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 16323,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 15772,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 14678,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 14633,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 14362,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 14102,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    },
+    {
+      "triangles": 13930,
+      "groups": 0,
+      "materials": 1,
+      "opacity": 1
+    }
+  ],
+  "samples": [
+    {
+      "elapsed": 10006.29999999993,
+      "render": {
+        "count": 150,
+        "fps": 14.99055594975176,
+        "meanMs": 1.015999999992394,
+        "p50Ms": 0.8000000000465661,
+        "p95Ms": 2.099999999976717
+      },
+      "draw": {
+        "count": 150,
+        "fps": 14.99055594975176,
+        "meanMs": 5.560666666670392,
+        "p50Ms": 5.099999999976717,
+        "p95Ms": 8.70000000006985
+      },
+      "scene": {
+        "count": 150,
+        "fps": 14.99055594975176,
+        "meanMs": 4.30800000000357,
+        "p50Ms": 4,
+        "p95Ms": 7
+      },
+      "client": {
+        "count": 501,
+        "fps": 50.068456872170884,
+        "meanMs": 0.08043912175448868,
+        "p50Ms": 0.09999999997671694,
+        "p95Ms": 0.2000000000698492
+      },
+      "renderer": {
+        "frame": 244,
+        "calls": 86,
+        "triangles": 193065,
+        "points": 0,
+        "lines": 16
+      },
+      "actors": 11
+    },
+    {
+      "elapsed": 10008.79999999993,
+      "render": {
+        "count": 141,
+        "fps": 14.087602909439791,
+        "meanMs": 0.7475177304999215,
+        "p50Ms": 0.7000000000698492,
+        "p95Ms": 1.099999999976717
+      },
+      "draw": {
+        "count": 141,
+        "fps": 14.087602909439791,
+        "meanMs": 5.020567375887516,
+        "p50Ms": 4.699999999953434,
+        "p95Ms": 7.400000000023283
+      },
+      "scene": {
+        "count": 141,
+        "fps": 14.087602909439791,
+        "meanMs": 3.8255319148979106,
+        "p50Ms": 3.6000000000931323,
+        "p95Ms": 5.800000000046566
+      },
+      "client": {
+        "count": 501,
+        "fps": 50.05595076332862,
+        "meanMs": 0.07744510977983497,
+        "p50Ms": 0.09999999997671694,
+        "p95Ms": 0.2000000000698492
+      },
+      "renderer": {
+        "frame": 385,
+        "calls": 86,
+        "triangles": 193065,
+        "points": 0,
+        "lines": 16
+      },
+      "actors": 11
+    },
+    {
+      "elapsed": 10011.400000000023,
+      "render": {
+        "count": 159,
+        "fps": 15.881894640110238,
+        "meanMs": 0.8452830188731961,
+        "p50Ms": 0.8000000000465661,
+        "p95Ms": 1.3000000000465661
+      },
+      "draw": {
+        "count": 159,
+        "fps": 15.881894640110238,
+        "meanMs": 5.068553459111589,
+        "p50Ms": 4.800000000046566,
+        "p95Ms": 7.200000000069849
+      },
+      "scene": {
+        "count": 159,
+        "fps": 15.881894640110238,
+        "meanMs": 3.9018867924478515,
+        "p50Ms": 3.800000000046566,
+        "p95Ms": 5.399999999906868
+      },
+      "client": {
+        "count": 501,
+        "fps": 50.04295103581905,
+        "meanMs": 0.08542914171828637,
+        "p50Ms": 0.09999999997671694,
+        "p95Ms": 0.2000000000698492
+      },
+      "renderer": {
+        "frame": 544,
+        "calls": 86,
+        "triangles": 193065,
+        "points": 0,
+        "lines": 16
+      },
+      "actors": 11
+    }
+  ]
+}

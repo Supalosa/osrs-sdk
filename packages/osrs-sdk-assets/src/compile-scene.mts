@@ -4,8 +4,8 @@ import type { CacheRenderPayload, CacheRenderStaticChunk } from "../../../src/ca
 type SourceAsset = { id: string; payload: CacheRenderPayload };
 type Placement = { assetId: string; x: number; y: number; plane: number; width?: number; height?: number };
 type Recipe = { regionId: number; placements: Placement[]; mirrorY?: boolean; height?: number };
-// Arena scenes use one region-sized chunk and one mesh per material.
-const CHUNK_SIZE = 64;
+// Bound static meshes spatially so the renderer can cull off-screen scenery.
+const CHUNK_SIZE = 4;
 const CHUNK_GRID = 64 / CHUNK_SIZE;
 
 type Output = Required<

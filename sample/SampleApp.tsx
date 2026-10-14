@@ -6,6 +6,7 @@ import {
   Settings,
   TrainerInstance,
   TrainerLoadingState,
+  Viewport,
 } from "../src";
 import type { Loadout as LoadoutData } from "../src";
 import {
@@ -114,6 +115,7 @@ function createTrainer() {
   if (new URLSearchParams(window.location.search).get("visual-harness") === "1") {
     (window as Window & { __OSRS_VISUAL_HARNESS__?: unknown }).__OSRS_VISUAL_HARNESS__ = {
       trainer,
+      get viewport() { return Viewport.viewport; },
       startManticoreAttack() {
         const player = trainer.getSnapshot().player;
         const manticore = trainer.region.mobs.find((mob) => mob.mobName() === "Manticore");
