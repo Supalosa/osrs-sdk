@@ -221,7 +221,7 @@ export class Weapon extends Equipment {
   _rollAttack(from: Unit, to: Unit, bonuses: AttackBonuses) {
     this.lastHitHit = false;
     const modifiers = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
-    const didHit = modifiers.guaranteedHit || Random.get() <= this._hitChance(from, to, bonuses);
+    const didHit = modifiers.guaranteedHit || Random.get() < this._hitChance(from, to, bonuses);
     return didHit ? this._calculateHitDamage(from, to, bonuses) : 0;
   }
 
@@ -230,7 +230,15 @@ export class Weapon extends Equipment {
     if (to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses }).maxDamage) {
       return this._maxHit(from, to, bonuses);
     }
-    return Math.floor(Random.get() * (this._maxHit(from, to, bonuses) + 1));
+    const maximum = this._maxHit(from, to, bonuses);
+    const rolled = Math.floor(Random.get() * (maximum + 1));
+    // Raise low rolls only after the accuracy check. Keep zero-damage
+    // spells and monster rolls unchanged, and leave mitigation to attack().
+    return from.type === UnitTypes.PLAYER && maximum > 0 ? Math.max(this.minimumHit(from), rolled) : rolled;
+  }
+
+  protected minimumHit(from: Unit): number {
+    return 1;
   }
 
   _attackRoll(from: Unit, to: Unit, bonuses: AttackBonuses) {
@@ -244,11 +252,7 @@ export class Weapon extends Equipment {
   }
 
   _hitChance(from: Unit, to: Unit, bonuses: AttackBonuses) {
-    const attackRoll = this._attackRoll(from, to, bonuses);
-    const defenceRoll = this._defenceRoll(from, to, bonuses);
-    const hitChance =
-      attackRoll > defenceRoll ? 1 - (defenceRoll + 2) / (2 * attackRoll + 1) : attackRoll / (2 * defenceRoll + 1);
-    return hitChance;
+    return normalHitChance(this._attackRoll(from, to, bonuses), this._defenceRoll(from, to, bonuses));
   }
 
   isBlockable(from: Unit, to: Unit, bonuses: AttackBonuses): boolean {
@@ -357,4 +361,21 @@ export class Weapon extends Equipment {
   get attackSpotAnim(): CacheRenderSpotAnim | null {
     return null;
   }
+}
+
+// Rolls include zero, and ties go to the defender. Negative rolls use
+// the signed-roll convention in Weird Gloop's BaseCalc.getNormalAccuracyRoll.
+export function normalHitChance(attack: number, defence: number): number {
+  if (attack < 0) attack = Math.min(0, attack + 2);
+  if (defence < 0) defence = Math.min(0, defence + 2);
+  if (attack < 0 && defence < 0) {
+    [attack, defence] = [-defence, -attack];
+  } else if (attack < 0) {
+    return 0;
+  } else if (defence < 0) {
+    return 1 - 1 / ((1 - defence) * (attack + 1));
+  }
+  return attack > defence
+    ? 1 - (defence + 2) / (2 * (attack + 1))
+    : attack / (2 * (defence + 1));
 }

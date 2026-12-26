@@ -1,3 +1,7 @@
+import { normalHitChance } from "../../src/sdk/gear/Weapon";
+import { DizanasQuiver } from "../../src/content/equipment/DizanasQuiver";
+import { DragonArrows } from "../../src/content/equipment/DragonArrows";
+import { SeekingDragonArrows } from "../../src/content/equipment/SeekingDragonArrows";
 import { CACHE_ASSETS } from "../../src/assets/CacheAssets";
 import { VenatorBow } from "../../src/content/weapons/VenatorBow";
 import {
@@ -28,6 +32,57 @@ describe("Venator bow", () => {
 
   afterEach(() => {
     Random.setRandom(originalRandom);
+  });
+
+  test("charged quiver gives both bonuses only with compatible ammo and resets on gear changes", () => {
+    const bow = new VenatorBow();
+    const cape = new DizanasQuiver();
+    for (const ammo of [new DragonArrows(), new SeekingDragonArrows()]) {
+      cape.updateBonuses([bow, ammo]);
+      expect([cape.bonuses.attack.range, cape.bonuses.other.rangedStrength]).toEqual([28, 4]);
+      cape.updateBonuses([bow]);
+      expect([cape.bonuses.attack.range, cape.bonuses.other.rangedStrength]).toEqual([18, 3]);
+    }
+  });
+
+  test("ordinary player hits raise zero to one without rerolling or raising misses", () => {
+    const region = new TestRegion(24, 24);
+    const player = new Player(region, { x: 4, y: 7 });
+    const target = new OneTileNpc(region, { x: 7, y: 7 }, {});
+    const bow = new VenatorBow();
+    const max = jest.spyOn(bow, "_maxHit").mockReturnValue(10);
+    jest.spyOn(bow, "_hitChance").mockReturnValue(0.5);
+    for (const roll of [0, 1, 2, 10]) {
+      Random.setRandom(() => roll / 11);
+      expect(bow._calculateHitDamage(player, target, {})).toBe(Math.max(1, roll));
+    }
+    Random.setRandom(() => 0.75);
+    expect(bow._rollAttack(player, target, {})).toBe(0);
+    Random.setRandom(() => 0);
+    expect(bow._calculateHitDamage(target, player, {})).toBe(0);
+    max.mockReturnValue(0);
+    expect(bow._calculateHitDamage(player, target, {})).toBe(0);
+  });
+
+  test("seeking arrows raise accurate hits on all three shots and leave misses alone", () => {
+    const region = new TestRegion(24, 24);
+    const player = new Player(region, { x: 4, y: 7 });
+    const a = new OneTileNpc(region, { x: 7, y: 7 }, {});
+    const b = new OneTileNpc(region, { x: 8, y: 7 }, {});
+    region.addPlayer(player);
+    region.addMob(a);
+    region.addMob(b);
+    const bow = new VenatorBow();
+    player.equipment.weapon = bow;
+    player.equipment.ammo = new SeekingDragonArrows();
+    player.equipmentChanged();
+    Random.setRandom(() => 0);
+    bow.attack(player, a, { attackStyle: "range" });
+    expect(a.incomingProjectiles.map(p => p.damage)).toEqual([3, 3]);
+    expect(b.incomingProjectiles[0].damage).toBe(3);
+    Random.setRandom(() => 0.999999);
+    bow.attack(player, a, { attackStyle: "range" });
+    expect(b.incomingProjectiles[1].damage).toBe(0);
   });
 
   test("uses the north-east inner tile as the centre of a 4x4 NPC", () => {
@@ -115,4 +170,18 @@ describe("Venator bow", () => {
     expect(visibleProjectiles[2].projectile.options.visuals.endCycleOffset).toBe(45);
     expect(player.spotAnims).toHaveLength(1);
   });
+});
+
+test("normal accuracy counts all inclusive rolls and excludes ties", () => {
+  for (let atk = 0; atk <= 8; atk++) {
+    for (let def = 0; def <= 8; def++) {
+      let wins = 0;
+      for (let a = 0; a <= atk; a++) for (let d = 0; d <= def; d++) if (a > d) wins++;
+      expect(normalHitChance(atk, def)).toBeCloseTo(wins / ((atk + 1) * (def + 1)), 12);
+    }
+  }
+  expect(normalHitChance(49274, 18706)).toBeCloseTo(0.8101674277016743, 12);
+  expect(normalHitChance(-5, 0)).toBe(0);
+  expect(normalHitChance(1, -4)).toBeCloseTo(5 / 6);
+  expect(normalHitChance(-5, -4)).toBe(normalHitChance(2, 3));
 });

@@ -4,7 +4,7 @@ import { Ammo } from "../../sdk/gear/Ammo";
 import { ItemName } from "../../sdk/ItemName";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
 
-/** Seeking dragon arrows. The passive minimum-hit effect is intentionally not simulated. */
+/** Seeking dragon arrows. Compatible ranged attacks deal at least 3 damage on an accurate roll. */
 export class SeekingDragonArrows extends Ammo {
   override get equipSoundId(): number {
     return CACHE_ASSETS.sounds.equipWood.id;

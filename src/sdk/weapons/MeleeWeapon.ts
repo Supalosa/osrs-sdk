@@ -76,6 +76,8 @@ export class MeleeWeapon extends Weapon {
         prayerMultiplier = 1.15;
       } else if (strengthPrayer.name === "Chivalry") {
         prayerMultiplier = 1.18;
+      } else if (strengthPrayer.name === "Zeal") {
+        prayerMultiplier = 1.28;
       } else if (strengthPrayer.name === "Piety") {
         prayerMultiplier = 1.23;
       }
@@ -111,6 +113,8 @@ export class MeleeWeapon extends Weapon {
         prayerMultiplier = 1.15;
       } else if (attackPrayer.name === "Chivalry") {
         prayerMultiplier = 1.15;
+      } else if (attackPrayer.name === "Zeal") {
+        prayerMultiplier = 1.25;
       } else if (attackPrayer.name === "Piety") {
         prayerMultiplier = 1.2;
       }
@@ -155,7 +159,7 @@ export class MeleeWeapon extends Weapon {
         prayerMultiplier = 1.15;
       } else if (defencePrayer.name === "Chivalry") {
         prayerMultiplier = 1.2;
-      } else if (defencePrayer.name === "Piety") {
+      } else if (defencePrayer.name === "Piety" || defencePrayer.name === "Zeal") {
         prayerMultiplier = 1.25;
       } else if (defencePrayer.name === "Rigour") {
         prayerMultiplier = 1.25;

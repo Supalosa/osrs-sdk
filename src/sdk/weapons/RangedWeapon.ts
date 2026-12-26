@@ -3,6 +3,7 @@ import { mergeProjectileOptions, Projectile, ProjectileOptions } from "./Project
 import { AttackBonuses, Weapon } from "../gear/Weapon";
 import { EquipmentTypes } from "../Equipment";
 import { AttackStylesController } from "../AttackStylesController";
+import { ItemName } from "../ItemName";
 import { PrayerGroups } from "../BasePrayer";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
 
@@ -27,6 +28,14 @@ export class RangedWeapon extends Weapon {
 
   calculateHitDelay(distance: number) {
     return Math.floor((3 + distance) / 6) + 1;
+  }
+
+  protected override minimumHit(from: Unit): number {
+    // Apply the floor after scaling the max hit, including each Venator bounce.
+    const ammo = from.equipment.ammo?.itemName;
+    return ammo === ItemName.SEEKING_DRAGON_ARROWS && this.compatibleAmmo().includes(ammo)
+      ? 3
+      : super.minimumHit(from);
   }
 
   _calculatePrayerEffects(from: Unit, to: Unit, bonuses: AttackBonuses) {
@@ -133,7 +142,7 @@ export class RangedWeapon extends Weapon {
         prayerMultiplier = 1.15;
       } else if (defencePrayer.name === "Chivalry") {
         prayerMultiplier = 1.2;
-      } else if (defencePrayer.name === "Piety") {
+      } else if (defencePrayer.name === "Piety" || defencePrayer.name === "Zeal") {
         prayerMultiplier = 1.25;
       } else if (defencePrayer.name === "Rigour") {
         prayerMultiplier = 1.25;

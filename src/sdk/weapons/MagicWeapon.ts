@@ -107,7 +107,7 @@ export class MagicWeapon extends Weapon {
         prayerMultiplier = 1.15;
       } else if (defencePrayer.name === "Chivalry") {
         prayerMultiplier = 1.2;
-      } else if (defencePrayer.name === "Piety") {
+      } else if (defencePrayer.name === "Piety" || defencePrayer.name === "Zeal") {
         prayerMultiplier = 1.25;
       } else if (defencePrayer.name === "Rigour") {
         prayerMultiplier = 1.25;

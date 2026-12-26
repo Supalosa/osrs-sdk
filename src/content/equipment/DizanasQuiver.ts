@@ -60,14 +60,9 @@ export class DizanasQuiver extends Cape {
 
   updateBonuses(gear: Equipment[]): void {
     const weapon = gear.find((item) => item?.type === EquipmentTypes.WEAPON);
-    if (!weapon || !(weapon instanceof RangedWeapon)) {
-      this.bonuses.other.rangedStrength = 3;
-      return;
-    }
-    if (weapon.compatibleAmmo().includes(ItemName.DRAGON_ARROWS)) {
-      this.bonuses.other.rangedStrength = 4;
-    } else {
-      this.bonuses.other.rangedStrength = 3;
-    }
+    const ammo = gear.find((item) => item?.type === EquipmentTypes.AMMO);
+    const charged = weapon instanceof RangedWeapon && ammo && weapon.compatibleAmmo().includes(ammo.itemName);
+    this.bonuses.attack.range = charged ? 28 : 18;
+    this.bonuses.other.rangedStrength = charged ? 4 : 3;
   }
 }
