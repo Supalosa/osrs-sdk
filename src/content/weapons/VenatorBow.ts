@@ -12,9 +12,8 @@ import { mergeProjectileOptions, Projectile, ProjectileOptions } from "../../sdk
 import { Mob } from "../../sdk/Mob";
 import { getNextVenatorBounceTarget } from "./VenatorBounce";
 
-const PRIMARY_END_CYCLE = 15;
-const FIRST_BOUNCE_END_CYCLE = 30;
-const SECOND_BOUNCE_END_CYCLE = 45;
+const PRIMARY_START_CYCLE = 31;
+const BOUNCE_CYCLES = 15;
 const BOUNCE_DAMAGE_MULTIPLIER = 0.66;
 
 /** Charged Venator bow, including its two-target ricochet passive. */
@@ -58,9 +57,16 @@ export class VenatorBow extends RangedWeapon {
   }
 
   override attack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}): boolean {
+    // Revision 243 sends all legs together. The first bounce shares the
+    // primary hit tick even though its graphic ends just after cycle 60.
+    const { x, y } = from.location;
+    const [targetX, targetY] = to.getClosestTileTo(x, y);
+    const distance = Math.max(Math.abs(x - targetX), Math.abs(y - targetY));
+    const primaryEnd = 46 + 2 * distance;
+    const firstBounceEnd = primaryEnd + BOUNCE_CYCLES;
     const didAttack = super.attack(from, to, bonuses, mergeProjectileOptions(options, {
-      setDelay: 1,
-      visuals: { endCycleOffset: PRIMARY_END_CYCLE },
+      setDelay: 2,
+      visuals: { startCycleOffset: PRIMARY_START_CYCLE, endCycleOffset: primaryEnd },
     }));
     if (!didAttack || !(to instanceof Mob)) return didAttack;
 
@@ -72,9 +78,9 @@ export class VenatorBow extends RangedWeapon {
       firstBounce,
       bonuses,
       options,
-      1,
-      PRIMARY_END_CYCLE,
-      FIRST_BOUNCE_END_CYCLE,
+      2,
+      primaryEnd,
+      firstBounceEnd,
       CACHE_ASSETS.sounds.venatorBowRicochetFirst.id,
     );
 
@@ -86,9 +92,9 @@ export class VenatorBow extends RangedWeapon {
         secondBounce,
         bonuses,
         options,
-        2,
-        FIRST_BOUNCE_END_CYCLE,
-        SECOND_BOUNCE_END_CYCLE,
+        3,
+        firstBounceEnd,
+        firstBounceEnd + BOUNCE_CYCLES,
         CACHE_ASSETS.sounds.venatorBowRicochetSecond.id,
       );
     }

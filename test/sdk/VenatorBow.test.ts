@@ -119,9 +119,21 @@ describe("Venator bow", () => {
     expect(getNextVenatorBounceTarget(source)).toBe(newerEastTarget);
   });
 
-  test("queues independent scaled hits and visual-only target-to-target ricochets", () => {
+  test("measures flight to the nearest occupied tile of a large target", () => {
     const region = new TestRegion(24, 24);
-    const player = new Player(region, { x: 4, y: 7 });
+    const player = new Player(region, { x: 16, y: 7 });
+    const target = new TestNpc(region, { x: 9, y: 8 }, {});
+    const bow = new VenatorBow();
+    player.equipment.weapon = bow;
+    bow.attack(player, target, { attackStyle: "range" });
+    expect(target.incomingProjectiles[0].options.visuals.endCycleOffset).toBe(56);
+  });
+
+  test.each([
+    [1, 48], [2, 50], [3, 52], [4, 54], [5, 56],
+  ])("queues scaled hits and two ricochets at distance %i (impact cycle %i)", (distance, end) => {
+    const region = new TestRegion(24, 24);
+    const player = new Player(region, { x: 7 - distance, y: 7 });
     const primary = new OneTileNpc(region, { x: 7, y: 7 }, {});
     const third = new OneTileNpc(region, { x: 9, y: 7 }, {});
     const second = new OneTileNpc(region, { x: 8, y: 7 }, {});
@@ -141,14 +153,15 @@ describe("Venator bow", () => {
     const primaryHit = primary.incomingProjectiles[0];
     const secondHit = second.incomingProjectiles[0];
     const thirdHit = third.incomingProjectiles[0];
-    expect(primaryHit.remainingDelay).toBe(1);
-    expect(secondHit.remainingDelay).toBe(1);
-    expect(thirdHit.remainingDelay).toBe(2);
+    expect(primaryHit.remainingDelay).toBe(2);
+    expect(secondHit.remainingDelay).toBe(2);
+    expect(thirdHit.remainingDelay).toBe(3);
     expect(secondHit.damage).toBe(Math.floor(primaryHit.damage * 0.66));
     expect(thirdHit.damage).toBe(Math.floor(primaryHit.damage * 0.66));
     expect(secondHit.options.visuals.hidden).toBe(true);
     expect(thirdHit.options.visuals.hidden).toBe(true);
-    expect(primaryHit.options.visuals.endCycleOffset).toBe(15);
+    expect(primaryHit.options.visuals.startCycleOffset).toBe(31);
+    expect(primaryHit.options.visuals.endCycleOffset).toBe(end);
     expect(primaryHit.options.sound.src).toBe(cacheSound(CACHE_ASSETS.sounds.venatorBowAttack.id));
     expect(secondHit.options.sound.src).toBe(cacheSound(CACHE_ASSETS.sounds.venatorBowRicochetFirst.id));
     expect(thirdHit.options.sound.src).toBe(cacheSound(CACHE_ASSETS.sounds.venatorBowRicochetSecond.id));
@@ -162,12 +175,12 @@ describe("Venator bow", () => {
     ]);
     expect(visibleProjectiles[1].projectile.from).toBe(primary);
     expect(visibleProjectiles[1].projectile.to).toBe(second);
-    expect(visibleProjectiles[1].projectile.options.visuals.startCycleOffset).toBe(15);
-    expect(visibleProjectiles[1].projectile.options.visuals.endCycleOffset).toBe(30);
+    expect(visibleProjectiles[1].projectile.options.visuals.startCycleOffset).toBe(end);
+    expect(visibleProjectiles[1].projectile.options.visuals.endCycleOffset).toBe(end + 15);
     expect(visibleProjectiles[2].projectile.from).toBe(second);
     expect(visibleProjectiles[2].projectile.to).toBe(third);
-    expect(visibleProjectiles[2].projectile.options.visuals.startCycleOffset).toBe(30);
-    expect(visibleProjectiles[2].projectile.options.visuals.endCycleOffset).toBe(45);
+    expect(visibleProjectiles[2].projectile.options.visuals.startCycleOffset).toBe(end + 15);
+    expect(visibleProjectiles[2].projectile.options.visuals.endCycleOffset).toBe(end + 30);
     expect(player.spotAnims).toHaveLength(1);
   });
 });
