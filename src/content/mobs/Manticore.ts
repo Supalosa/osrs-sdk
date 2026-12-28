@@ -217,7 +217,9 @@ export class Manticore extends Mob {
 
   override attackStep() {
     super.attackStep();
-    if (this.aggro && this.hasLOS && !this.attackStyles) {
+    // A spawn cooldown also delays the style pick: a player seen only
+    // before it expires stays unseen.
+    if (this.aggro && this.hasLOS && !this.attackStyles && this.attackDelay <= 0) {
       this.selectAttackStyle();
       this.attackDelay = 10;
     }

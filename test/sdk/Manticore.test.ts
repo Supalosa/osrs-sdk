@@ -1,4 +1,4 @@
-import { Manticore } from "../../src/content/mobs/Manticore";
+import { Manticore, ManticoreAnimations } from "../../src/content/mobs/Manticore";
 import { Player } from "../../src/sdk/Player";
 import { TestRegion } from "../../src/sdk/testing/TestRegion";
 import { Viewport } from "../../src/sdk/Viewport";
@@ -28,7 +28,6 @@ describe("Manticore coordination", () => {
     region.players.push(player);
     region.mobs.push(styled, unstyled);
     (styled as any).attackStyles = [0, 1, 2];
-    unstyled.attackDelay = 10;
 
     unstyled.attackStep();
 
@@ -40,6 +39,33 @@ describe("Manticore coordination", () => {
 
     expect((unstyled as any).attackStyles).toEqual([0, 1, 2]);
     expect(unstyled.attackDelay).toBe(10);
+  });
+
+  test("a spawn cooldown delays the first charge even in LOS", () => {
+    const region = new TestRegion(30, 30);
+    const world = new World();
+    region.world = world;
+    world.addRegion(region);
+    const player = new Player(region, { x: 15, y: 15 });
+    const manticore = new Manticore(region, { x: 10, y: 5 }, { aggro: player, cooldown: 3 });
+    region.players.push(player);
+    region.addMob(manticore);
+    Viewport.viewport = { tick: jest.fn() } as never;
+    const playAnimation = jest.spyOn(manticore, "playAnimation");
+
+    // Waves spawn after the NPC phase, so the spawn tick (0) is the one before
+    // the Manticore's first tick.
+    let chargeTick = -1;
+    for (let tick = 1; tick < 12 && chargeTick < 0; tick++) {
+      world.tickWorld();
+      if (playAnimation.mock.calls.some(([animation]) => animation === ManticoreAnimations.TripleCharge)) {
+        chargeTick = tick;
+      }
+    }
+
+    // RSProx captures show the first charge animation 7 ticks after a
+    // wave-start spawn at the earliest, never sooner.
+    expect(chargeTick).toBe(7);
   });
 
   test("an attacking Manticore offsets ready peers by five ticks", () => {
