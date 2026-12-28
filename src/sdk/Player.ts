@@ -703,20 +703,18 @@ export class Player extends Unit {
   }
 
   takeSeekingItem() {
-    if (this.seekingItem) {
-      if (this.seekingItem.groundLocation.x === this.location.x) {
-        if (this.seekingItem.groundLocation.y === this.location.y) {
-          // Verify player is close. Apparently we need to have the player keep track of this item
-          this.region.removeGroundItem(this.seekingItem, this.location.x, this.location.y);
-          const slots = this.openInventorySlots();
-          if (slots.length) {
-            const slot = slots[0];
-            this.inventory[slot] = this.seekingItem;
-          }
-          this.seekingItem = null;
-        }
-      }
+    const item = this.seekingItem;
+    if (!item || item.groundLocation.x !== this.location.x || item.groundLocation.y !== this.location.y) {
+      return;
     }
+    this.seekingItem = null;
+    // The item may already have been taken. With a full inventory it stays on the ground.
+    const slots = this.openInventorySlots();
+    if (!slots.length || !this.region.groundItemsAtLocation(this.location.x, this.location.y).includes(item)) {
+      return;
+    }
+    this.region.removeGroundItem(item, this.location.x, this.location.y);
+    this.inventory[slots[0]] = item;
   }
 
   dead() {

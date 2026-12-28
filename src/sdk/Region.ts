@@ -245,7 +245,7 @@ export abstract class Region {
       this.groundItems[x][y] = [];
     }
 
-    item.groundLocation = { x: player.location.x, y: player.location.y };
+    item.groundLocation = { x, y };
     this.groundItems[x][y].push(item);
   }
 
