@@ -14,25 +14,6 @@ import { Unit } from "../../sdk/Unit";
 import { Player } from "../../sdk/Player";
 import { GraphicsObject } from "../../sdk/GraphicsObject";
 
-const EXTRA_HIT_LOCATIONS = [
-  [
-    [-1, -1],
-    [1, -1],
-  ], // North
-  [
-    [1, 1],
-    [1, -1],
-  ], // East
-  [
-    [-1, 1],
-    [1, 1],
-  ], // South
-  [
-    [-1, 1],
-    [-1, -1],
-  ], // West
-];
-
 export class ScytheOfVitur extends MeleeWeapon {
   get cacheItemId(): number { return CACHE_ASSETS.items.scytheOfVitur.id; }
   constructor() {
@@ -141,23 +122,28 @@ export class ScytheOfVitur extends MeleeWeapon {
         { height: 0.49 + 96 / 128, delay: 20, recolor: { "960": 0xffffff } },
       ));
     }
-    // Full damage attack, but each subsequent hit does half of the last.
-    let multiplier = 1.0;
+    // The 3x1 arc is centred on a fixed tile of the target: its only tile at 1x1, its south-west tile at 2x2, and
+    // otherwise its middle tile, or the north-east tile of its middle 2x2 when its size is even.
+    const offset = to.size === 2 ? 0 : Math.floor(to.size / 2);
+    const centerX = to.location.x + offset;
+    const centerY = to.location.y - offset;
+    // The arc runs west to east unless the attacker stands directly east or west of the centre tile.
+    const vertical =
+      from.location.y === centerY && (from.location.x < to.location.x || from.location.x >= to.location.x + to.size);
+    const sideTiles = vertical
+      ? [[centerX, centerY - 1], [centerX, centerY + 1]]
+      : [[centerX - 1, centerY], [centerX + 1, centerY]];
+    // The centre tile takes the full hit. Each side tile hits the target or another NPC standing on it and an empty
+    // tile deals nothing, so a 1x1 target takes one hit and a 2x2 target two. Each further hit does half the last.
     super.attack(from, to, bonuses);
-    EXTRA_HIT_LOCATIONS[direction].forEach((hit) => {
-      const xx = from.location.x + hit[0];
-      const yy = from.location.y + hit[1];
-      const collision = Collision.collidesWithAnyMobs(region, xx, yy, from.size);
-      multiplier *= 0.5;
-      const extraHitBonuses: AttackBonuses = {
-        ...bonuses,
-        overallMultiplier: multiplier,
-      };
-      if (collision) {
-        super.attack(from, collision, extraHitBonuses, { hitSound: null });
-      } else {
-        super.attack(from, to, extraHitBonuses, { hitSound: null });
+    let multiplier = 1.0;
+    sideTiles.forEach(([x, y]) => {
+      const victim = Collision.collidesWithMob(region, x, y, 1, to) ? to : Collision.collidesWithAnyMobs(region, x, y, 1);
+      if (!victim) {
+        return;
       }
+      multiplier *= 0.5;
+      super.attack(from, victim, { ...bonuses, overallMultiplier: multiplier }, { hitSound: null });
     });
     return true;
   }

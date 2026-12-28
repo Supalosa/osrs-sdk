@@ -17,6 +17,13 @@ import { GraphicsObject } from "../../src/sdk/GraphicsObject";
 import { Projectile } from "../../src/sdk/weapons/Projectile";
 import { Weapon } from "../../src/sdk/gear/Weapon";
 
+const sizedNpc = (size: number) =>
+  class extends TestNpc {
+    override get size() {
+      return size;
+    }
+  };
+
 describe("basic combat scenario", () => {
   test("attaches a weapon firing graphic to its attack animation", () => {
     class FiringGraphicWeapon extends Weapon {
@@ -197,6 +204,42 @@ describe("basic combat scenario", () => {
     expect(region.entities[0]).toBeInstanceOf(GraphicsObject);
     expect(region.entities[0].location).toEqual(expectedLocation);
     expect((region.entities[0] as GraphicsObject).spotAnimId).toBe(spotAnimId);
+  });
+
+  // Locations are south-west tiles and y grows southward, so a 2x2 at (5, 5) covers x 5-6 and y 4-5.
+  test.each([
+    ["1x1 target from the south", 1, { x: 5, y: 6 }, 1],
+    ["2x2 target from the south", 2, { x: 6, y: 6 }, 2],
+    ["2x2 target from the east on its centre row", 2, { x: 7, y: 5 }, 2],
+    ["3x3 target from a corner", 3, { x: 5, y: 6 }, 3],
+    ["4x4 target from the west on its centre row", 4, { x: 4, y: 3 }, 3],
+  ])("Scythe hits a %s once per arc tile it covers", (_case, size, attackerLocation, hits) => {
+    const region = new TestRegion(12, 12);
+    const attacker = new Player(region, attackerLocation);
+    const target = new (sizedNpc(size))(region, { x: 5, y: 5 }, {});
+    region.addMob(target);
+
+    new ScytheOfVitur().attack(attacker, target, {});
+
+    expect(target.incomingProjectiles).toHaveLength(hits);
+  });
+
+  test.each([
+    ["the west side of a 1x1 target", 1, { x: 5, y: 6 }, { x: 4, y: 5 }, 1],
+    ["the corner of a 3x3 target, outside its centred arc", 3, { x: 5, y: 6 }, { x: 4, y: 5 }, 0],
+    ["the west side of a 2x2 target attacked from the east, off its centre row", 2, { x: 7, y: 4 }, { x: 4, y: 5 }, 1],
+    ["the west side of a 2x2 target attacked from the east, on its centre row", 2, { x: 7, y: 5 }, { x: 4, y: 5 }, 0],
+  ])("Scythe hits an NPC beside %s only when the arc covers it", (_case, size, attackerLocation, otherLocation, hits) => {
+    const region = new TestRegion(12, 12);
+    const attacker = new Player(region, attackerLocation);
+    const target = new (sizedNpc(size))(region, { x: 5, y: 5 }, {});
+    const other = new (sizedNpc(1))(region, otherLocation, {});
+    region.addMob(target);
+    region.addMob(other);
+
+    new ScytheOfVitur().attack(attacker, target, {});
+
+    expect(other.incomingProjectiles).toHaveLength(hits);
   });
 
   test("Dragon Claws special attack creates four linked hitsplats after its first successful accuracy roll", () => {
