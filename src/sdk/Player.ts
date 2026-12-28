@@ -172,6 +172,14 @@ export class Player extends Unit {
     return 5;
   }
 
+  // The item lands on the player's tile without stopping their movement.
+  dropItem(slot: number) {
+    const item = this.inventory[slot];
+    if (!item) return;
+    this.inventory[slot] = null;
+    this.region.addGroundItem(this, item, this.location.x, this.location.y);
+  }
+
   openInventorySlots(): number[] {
     const openSpots = [];
     for (let i = 0; i < 28; i++) {

@@ -35,8 +35,7 @@ export class Item {
           { text: this.itemName, fillStyle: "#FF911F" },
         ],
         action: () => {
-          player.region.addGroundItem(player, this, player.location.x, player.location.y);
-          this.consumeItem(player);
+          player.dropItem(this.inventoryPosition(player));
         },
       },
       {
