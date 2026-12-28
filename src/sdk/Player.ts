@@ -77,6 +77,12 @@ export class Player extends Unit {
 
   seekingItem: Item = null;
 
+  // Red-x: the NPC last clicked to attack, and whether it is still marked.
+  // Attacking marks it, clicking a ground item marks it again, and only a
+  // walk click clears the mark.
+  redXTarget: Unit | null = null;
+  redXActive = false;
+
   clickMarker: ClickMarker | null = null;
   aggroMarker: ClickMarker | null = null;
 
@@ -326,6 +332,7 @@ export class Player extends Unit {
 
   moveTo(x: number, y: number) {
     this.interruptCombat();
+    this.redXActive = false;
 
     this.manualSpellCastSelection = null;
 
@@ -436,11 +443,16 @@ export class Player extends Unit {
 
     this.aggro = mob;
     this.seekingItem = null;
+    if (mob) {
+      this.redXTarget = mob;
+      this.redXActive = true;
+    }
   }
 
   setSeekingItem(item: Item) {
     this.interruptCombat();
     this.seekingItem = item;
+    this.redXActive = true;
   }
   determineDestination() {
     if (this.aggro) {

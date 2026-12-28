@@ -18,6 +18,7 @@ import { parseText } from "./utils/Text";
 import { UnitStats } from "./UnitStats";
 import { Trainer } from "./Trainer";
 import { UILayerProjector } from "./Renderable";
+import type { Player } from "./Player";
 
 export enum AttackIndicators {
   NONE = 0,
@@ -163,8 +164,9 @@ export class Mob extends Unit {
   }
 
   private isRedXStalled() {
-    return this.aggro?.type === UnitTypes.PLAYER
-      && this.aggro.aggro === this
+    const player = this.aggro?.type === UnitTypes.PLAYER ? (this.aggro as Player) : null;
+    return player?.redXActive
+      && player.redXTarget === this
       && Collision.collisionMath(
         this.location.x,
         this.location.y,

@@ -1,4 +1,5 @@
 import { InvisibleMovementBlocker } from "../../src/content/MovementBlocker";
+import { Shark } from "../../src/content/items/Shark";
 import { Pathing } from "../../src/sdk/Pathing";
 import { Player } from "../../src/sdk/Player";
 import { TestNpc } from "../../src/sdk/testing/TestNpc";
@@ -241,4 +242,44 @@ test("mino stacking uses the collision flag cleared by the player's final path",
 
   expect(javelin.location).toEqual({ x: 37, y: 29 });
   expect(minotaur.location).toEqual({ x: 38, y: 30 });
+});
+
+test("a ground item click red-xes the last attacked NPC until a walk click", () => {
+  const region = new TestRegion(20, 20);
+  region.world = new World();
+  const player = new Player(region, { x: 10, y: 10 });
+  // The 3x3 NPC covers (9..11, 9..11), so the player starts underneath it.
+  const mob = new TestNpc(region, { x: 9, y: 11 }, { aggro: player });
+  mob.stunned = 0;
+  region.addPlayer(player);
+  region.addMob(mob);
+  const shark = new Shark();
+  region.addGroundItem(player, shark, 10, 10);
+
+  // An NPC that tries to move claims its footprint again, even if the move
+  // fails. A red-xed NPC leaves the tiles it was cleared from open.
+  const frozen = () => {
+    const location = { ...mob.location };
+    region.clearTileCollisionFlags(mob.location.x, mob.location.y, mob.size);
+    mob.movementStep();
+    return !region.hasTileCollisionFlags(10, 10, 1) && mob.location.x === location.x && mob.location.y === location.y;
+  };
+
+  // Without an earlier attack, an item click freezes nothing.
+  player.setSeekingItem(shark);
+  expect(frozen()).toBe(false);
+
+  player.setAggro(mob);
+  expect(frozen()).toBe(true);
+  player.moveTo(10, 10);
+  expect(frozen()).toBe(false);
+  // The item click marks the remembered NPC again.
+  player.setSeekingItem(shark);
+  expect(frozen()).toBe(true);
+
+  // Standing on the item takes it on the next tick, and the red-x stays.
+  player.movementStep();
+  expect(player.inventory[0]).toBe(shark);
+  expect(region.groundItemsAtLocation(10, 10)).toEqual([]);
+  expect(frozen()).toBe(true);
 });
