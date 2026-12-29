@@ -26,6 +26,8 @@ export interface TutorialState extends TutorialHost {
   readonly attacks: readonly TutorialAttack[];
   /** Damage that landed on the player on the latest world tick. */
   readonly damage: number;
+  /** The side tab the player last opened while the current callout showed. */
+  readonly openedTab: TutorialTab | null;
 }
 
 export type TutorialCondition = (state: TutorialState) => boolean;
@@ -63,6 +65,8 @@ export type TutorialCallout = {
   highlight?: TutorialTarget[];
   /** Closes the callout once all hold. A pausing callout takes intents only, since the world is stopped. */
   doneWhen?: (TutorialIntent | TutorialCondition)[];
+  /** Ask which key opens this tab. A client that lets players choose saves the next key they press. */
+  asksKey?: TutorialTab;
   /** Stop the world while the callout shows. */
   pause?: boolean;
   /** Ticks until it closes by itself, paused or not. Defaults to 10; null waits for the player. */
@@ -80,6 +84,7 @@ export type TutorialCard = {
   anchorPoint: "bottom" | "top";
   end?: "pass" | "fail";
   paused: boolean;
+  asksKey?: TutorialTab;
   /** Ticks until it closes, or null. */
   ticksLeft: number | null;
   targets: ResolvedTutorialTarget[];
@@ -102,6 +107,7 @@ export class TutorialRunner {
   private current: { step: Step; id: number; ticksLeft: number | null } | null = null;
   private attacks: TutorialAttack[] = [];
   private damage = 0;
+  private openedTab: TutorialTab | null = null;
   private now = 0;
 
   constructor(callouts: TutorialCallout[], private readonly host: TutorialHost, public pausing = true) {
@@ -114,13 +120,14 @@ export class TutorialRunner {
         throw new Error(`Tutorial callout pauses for something only a running world can do: ${text}`);
     }
     this.steps = callouts.map((callout) => ({ callout, shown: false }));
-    const attacks = () => this.attacks, damage = () => this.damage;
+    const attacks = () => this.attacks, damage = () => this.damage, openedTab = () => this.openedTab;
     this.state = {
       get player() { return host.player; },
       get tick() { return host.tick; },
       npc: (key) => host.npc(key),
       get attacks() { return attacks(); },
       get damage() { return damage(); },
+      get openedTab() { return openedTab(); },
     };
   }
 
@@ -155,6 +162,11 @@ export class TutorialRunner {
     this.next();
   }
 
+  /** The client opened a side tab, by key or click. */
+  openTab(tab: TutorialTab) {
+    if (this.current) this.openedTab = tab;
+  }
+
   dismiss(id: number) {
     if (this.current?.id === id) this.close();
   }
@@ -169,8 +181,8 @@ export class TutorialRunner {
   get card(): TutorialCard | null {
     if (!this.current) return null;
     const { step: { callout }, id, ticksLeft } = this.current;
-    const { text, anchorPoint = "bottom", end } = callout;
-    return { id, text, anchorPoint, end, paused: this.paused, ticksLeft, targets: this.targets(callout) };
+    const { text, anchorPoint = "bottom", end, asksKey } = callout;
+    return { id, text, anchorPoint, end, asksKey, paused: this.paused, ticksLeft, targets: this.targets(callout) };
   }
 
   private get paused() {
@@ -210,6 +222,7 @@ export class TutorialRunner {
 
   private show(step: Step) {
     const { timeout, end } = step.callout;
+    this.openedTab = null;
     this.current = { step, id: nextCard++, ticksLeft: end ? null : timeout === undefined ? DEFAULT_TIMEOUT : timeout };
   }
 
@@ -222,6 +235,7 @@ export class TutorialRunner {
 
   private close() {
     this.current!.step.closedAt = this.now;
+    this.openedTab = null;
     this.current = null;
     this.next();
   }
@@ -290,3 +304,5 @@ export const prayerOff = (name: string): TutorialIntent => ({ intended: ({ playe
 export const walkingTo = (x: number, y: number): TutorialIntent => ({
   intended: ({ player }) => at(player.destinationLocation ?? player.location, x, y),
 });
+/** The player opened this tab since the callout appeared. One that was already open does not count. */
+export const tabOpened = (name: TutorialTab): TutorialIntent => ({ intended: ({ openedTab }) => openedTab === name });
