@@ -1,5 +1,6 @@
 "use strict";
 
+import type { Projectile } from "./weapons/Projectile";
 import chebyshev from "chebyshev";
 import { filter, find, minBy, range, sumBy, uniq } from "lodash";
 import { BasePrayer } from "./BasePrayer";
@@ -15,6 +16,7 @@ import { Location } from "./Location";
 import { Pathing } from "./Pathing";
 import { PlayerRegenTimer } from "./PlayerRegenTimers";
 import { PlayerStats } from "./PlayerStats";
+import { Poison } from "./Poison";
 import { PrayerController } from "./PrayerController";
 import { Region } from "./Region";
 import { SetEffect } from "./SetEffect";
@@ -38,8 +40,6 @@ import { UILayerProjector } from "./Renderable";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 class PlayerEffects {
-  poisoned = 0;
-  venomed = 0;
   stamina = 0;
 }
 
@@ -69,6 +69,7 @@ export class Player extends Unit {
   cachedBonuses: UnitBonuses = null;
   useSpecialAttack = false;
   effects = new PlayerEffects();
+  poison = new Poison(this);
   regenTimer: PlayerRegenTimer = new PlayerRegenTimer(this);
 
   autocastDelay = 0;
@@ -169,6 +170,11 @@ export class Player extends Unit {
   }
 
   get attackRange() {
+    return this.weaponRange();
+  }
+
+  /** The range of the held weapon or selected spell. */
+  protected weaponRange() {
     if (this.manualSpellCastSelection) {
       return this.manualSpellCastSelection.attackRange;
     }
@@ -871,7 +877,7 @@ export class Player extends Unit {
     return damaged ? new Sound(HumanHit, 0.1) : new Sound(LeatherHit, 0.15);
   }
 
-  damageTaken() {
+  damageTaken(_projectile: Projectile) {
     this.prayerController.checkRedemption(this);
   }
 
@@ -905,6 +911,7 @@ export class Player extends Unit {
 
     this.attackIfPossible();
 
+    this.poison.tick();
     this.eats.tickFood(this);
 
     this.regenTimer.regen();

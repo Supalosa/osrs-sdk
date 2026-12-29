@@ -38,7 +38,7 @@ export class PlayerRegenTimer {
     if (this.hitpoint === 0) {
       this.hitpoint = 100;
       const currentHp = this.player.currentStats.hitpoint;
-      const lvlHp = this.player.stats.hitpoint;
+      const lvlHp = this.player.maxHitpoints;
       const diff = currentHp === lvlHp ? 0 : currentHp > lvlHp ? -1 : 1;
       this.player.currentStats.hitpoint += diff;
     }

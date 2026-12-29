@@ -75,6 +75,7 @@ export * from './ItemName';
 export * from './Location';
 export * from './MapController';
 export * from './PlayerRegenTimers';
+export * from './Poison';
 export * from './PlayerStats';
 export * from './PrayerController';
 export * from './Random';

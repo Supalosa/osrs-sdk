@@ -103,6 +103,10 @@ export interface IncomingAttackRoll {
 export interface IncomingAttackRollModifiers {
   guaranteedHit?: boolean;
   maxDamage?: boolean;
+  /** Scales the defence roll. 0 ignores all defence. */
+  defenceMultiplier?: number;
+  /** Added to the damage of an accurate attack, even one that rolled zero. */
+  extraDamage?: number;
   /** Clear a transient target-side modifier after the resulting hit lands. */
   consumeAfterDamage?: boolean;
 }
@@ -537,6 +541,11 @@ export abstract class Unit extends Renderable {
     return Math.floor(this.attackSpeed / 2);
   }
 
+  /** Healing stops here. Lower than the level while something caps Hitpoints. */
+  get maxHitpoints() {
+    return this.stats.hitpoint;
+  }
+
   get attackRange() {
     return 0;
   }
@@ -836,13 +845,13 @@ export abstract class Unit extends Renderable {
 
         if (projectile.damage < 0) {
           // subtracting a negative gives a positive
-          if (this.currentStats.hitpoint < this.stats.hitpoint) {
+          if (this.currentStats.hitpoint < this.maxHitpoints) {
             this.currentStats.hitpoint -= projectile.damage;
-            this.currentStats.hitpoint = Math.min(this.currentStats.hitpoint, this.stats.hitpoint);
+            this.currentStats.hitpoint = Math.min(this.currentStats.hitpoint, this.maxHitpoints);
           }
         } else {
           this.currentStats.hitpoint -= projectile.damage;
-          const sound = this.hitSound(projectile.damage > 0);
+          const sound = projectile.attackStyle === "venom" ? null : this.hitSound(projectile.damage > 0);
           if (sound) {
             SoundCache.play(sound);
           }
@@ -850,7 +859,7 @@ export abstract class Unit extends Renderable {
         if (projectile.damage > 0 && projectile.options.consumeTargetMaxDamageRoll) {
           this.consumeMaxDamageRollsOnNextIncomingAttack();
         }
-        this.damageTaken();
+        this.damageTaken(projectile);
         this.lastHitAgo = 0;
         if (this.shouldChangeAggro(projectile)) {
           this.setAggro(projectile.from);
@@ -873,7 +882,7 @@ export abstract class Unit extends Renderable {
     // Override me
   }
 
-  damageTaken() {
+  damageTaken(_projectile: Projectile) {
     // Override me
   }
 

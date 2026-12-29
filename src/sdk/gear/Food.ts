@@ -16,9 +16,9 @@ export class Food extends Item {
   eat(player: Player) {
     player.interruptCombat();
     player.playAnimation(PlayerAnimationIndices.Eat, false);
-    if (player.currentStats.hitpoint < player.stats.hitpoint) {
+    if (player.currentStats.hitpoint < player.maxHitpoints) {
       player.currentStats.hitpoint += this.healAmount;
-      player.currentStats.hitpoint = Math.min(player.currentStats.hitpoint, player.stats.hitpoint);
+      player.currentStats.hitpoint = Math.min(player.currentStats.hitpoint, player.maxHitpoints);
     }
   }
 

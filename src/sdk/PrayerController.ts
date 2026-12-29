@@ -78,6 +78,9 @@ export class PrayerController {
     ) {
       this.deactivateAll(player);
       player.currentStats.hitpoint += Math.floor(player.stats.prayer / 4);
+      if (player.maxHitpoints < player.stats.hitpoint) {
+        player.currentStats.hitpoint = Math.min(player.currentStats.hitpoint, player.maxHitpoints);
+      }
       if (Settings.playsAudio) {
         new Audio(RedemptionHealSound).play();
       }

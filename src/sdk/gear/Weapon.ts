@@ -188,6 +188,9 @@ export class Weapon extends Equipment {
       this.damage = 0;
     }
 
+    // Restore only what the Hitpoints cap in rollDamage took off.
+    const overkill = this.damage > 0 ? this.damageRoll - Math.min(this.damageRoll, to.currentStats.hitpoint) : 0;
+    const rolledDamage = Math.floor(Math.max(Math.min(this.damage + overkill, this.getMaxDamageCap(bonuses)), 0));
     // sanitize damage output
     this.damage = Math.floor(
       Math.max(Math.min(to.currentStats.hitpoint, this.damage, this.getMaxDamageCap(bonuses)), 0),
@@ -205,6 +208,7 @@ export class Weapon extends Equipment {
     this.grantXp(from, to);
     const modifiers = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
     this.registerProjectile(from, to, bonuses, mergeProjectileOptions(options, {
+      rolledDamage,
       consumeTargetMaxDamageRoll: modifiers.maxDamage && modifiers.consumeAfterDamage,
     }));
     const attackSpotAnim = this.attackSpotAnim;
@@ -222,7 +226,7 @@ export class Weapon extends Equipment {
     this.lastHitHit = false;
     const modifiers = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
     const didHit = modifiers.guaranteedHit || Random.get() < this._hitChance(from, to, bonuses);
-    return didHit ? this._calculateHitDamage(from, to, bonuses) : 0;
+    return didHit ? this._calculateHitDamage(from, to, bonuses) + (modifiers.extraDamage ?? 0) : 0;
   }
 
   _calculateHitDamage(from: Unit, to: Unit, bonuses: AttackBonuses) {
@@ -252,7 +256,11 @@ export class Weapon extends Equipment {
   }
 
   _hitChance(from: Unit, to: Unit, bonuses: AttackBonuses) {
-    return normalHitChance(this._attackRoll(from, to, bonuses), this._defenceRoll(from, to, bonuses));
+    const { defenceMultiplier = 1 } = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
+    return normalHitChance(
+      this._attackRoll(from, to, bonuses),
+      this._defenceRoll(from, to, bonuses) * defenceMultiplier,
+    );
   }
 
   isBlockable(from: Unit, to: Unit, bonuses: AttackBonuses): boolean {

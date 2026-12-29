@@ -116,7 +116,7 @@ export class Blowpipe extends RangedWeapon {
 
     const healAttackerBy = Math.floor(this.damageRoll / 2);
     from.currentStats.hitpoint += healAttackerBy;
-    from.currentStats.hitpoint = Math.min(from.currentStats.hitpoint, from.stats.hitpoint);
+    from.currentStats.hitpoint = Math.min(from.currentStats.hitpoint, from.maxHitpoints);
     return didAttack;
   }
 

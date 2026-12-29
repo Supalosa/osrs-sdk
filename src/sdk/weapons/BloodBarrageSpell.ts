@@ -28,9 +28,9 @@ export class BloodBarrageSpell extends BarrageSpell {
 
   attack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}): boolean {
     super.attack(from, to, bonuses, options);
-    if (from.currentStats.hitpoint < from.stats.hitpoint) {
+    if (from.currentStats.hitpoint < from.maxHitpoints) {
       from.currentStats.hitpoint += Math.floor(this.damageRoll * 0.25);
-      from.currentStats.hitpoint = Math.max(Math.min(from.stats.hitpoint, from.currentStats.hitpoint), 0);
+      from.currentStats.hitpoint = Math.max(Math.min(from.maxHitpoints, from.currentStats.hitpoint), 0);
     }
     return true;
   }

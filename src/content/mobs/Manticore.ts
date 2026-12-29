@@ -46,6 +46,8 @@ const ORB_HEIGHT_1 = 7;
 const ORB_HEIGHT_2 = 9;
 const ORB_HEIGHT_3 = 11;
 const PROJECTILE_FLIGHT_CLIENT_CYCLES = 30;
+// Traced: a second projectile from the same orb starts 5 cycles after the first and lands with it.
+const EXTRA_PROJECTILE_CLIENT_CYCLES = 5;
 
 /**
  * The Fortis Colosseum manticore (NPC definition 12818).
@@ -57,6 +59,9 @@ const PROJECTILE_FLIGHT_CLIENT_CYCLES = 30;
  */
 export class Manticore extends Mob {
   static readonly NPC_ID = 12818;
+
+  /** Each projectile rolls its own accuracy and damage. */
+  projectilesPerOrb = 1;
 
   private readonly attackReadyImage = ImageLoader.createImage(CheckmarkGreenIcon);
 
@@ -258,26 +263,30 @@ export class Manticore extends Mob {
     const spotAnimId = ORB_TO_SPOTANIM[orb];
     const attackStyle = orb === Orbs.Range ? "range" : orb === Orbs.Mage ? "magic" : "crush";
     const weapon = this.weapons[attackStyle];
-    weapon.attack(
-      this,
-      target,
-      {
-        attackStyle,
-        magicBaseSpellDamage: attackStyle === "magic" ? this.magicMaxHit() : undefined,
-      },
-      {
-        // Projectiles added during attackStep are processed once immediately
-        // by World.tickRegion, so delay 2 means one full tick after spawning.
-        setDelay: 2,
-        visuals: {
-          spotAnim: { id: spotAnimId },
-          projectileSound: new Sound(cacheSound(ORB_TO_PROJECTILE_SOUND[orb]), 0.1),
-          // Every orb visually reaches its target one game tick after launch,
-          // regardless of the distance-derived combat hit delay.
-          endCycleOffset: PROJECTILE_FLIGHT_CLIENT_CYCLES,
+    for (let shot = 0; shot < this.projectilesPerOrb; shot++) {
+      weapon.attack(
+        this,
+        target,
+        {
+          attackStyle,
+          magicBaseSpellDamage: attackStyle === "magic" ? this.magicMaxHit() : undefined,
         },
-      },
-    );
+        {
+          // Projectiles added during attackStep are processed once immediately
+          // by World.tickRegion, so delay 2 means one full tick after spawning.
+          setDelay: 2,
+          visuals: {
+            spotAnim: { id: spotAnimId },
+            // Traced: one throw sound starts the whole volley.
+            projectileSound: index === 0 && shot === 0 ? new Sound(cacheSound(ORB_TO_PROJECTILE_SOUND[orb]), 0.1) : undefined,
+            startCycleOffset: shot * EXTRA_PROJECTILE_CLIENT_CYCLES,
+            // Every orb visually reaches its target one game tick after launch,
+            // regardless of the distance-derived combat hit delay.
+            endCycleOffset: PROJECTILE_FLIGHT_CLIENT_CYCLES,
+          },
+        },
+      );
+    }
   }
 
   /**

@@ -80,6 +80,8 @@ export interface ProjectileOptions {
   checkPrayerAtHit?: boolean;
   // Tick delay for the projectile to land, overriding reduceDelay
   setDelay?: number;
+  /** Damage before the attack capped it at the target's Hitpoints. */
+  rolledDamage?: number;
   // Reduce the computed delay of the projectile by this many ticks.
   reduceDelay?: number;
   cancelOnDeath?: boolean;
@@ -103,6 +105,8 @@ export function mergeProjectileOptions(...sources: ProjectileOptions[]): Project
 const targetIsLocation = (x: Unit | Location): x is Location => (x as Location).x !== undefined;
 export class Projectile {
   damage: number;
+  /** The damage after protection, before it is capped at the target's Hitpoints. */
+  rolledDamage: number;
   from: Unit;
   to: Unit | Location3;
   distance: number;
@@ -131,6 +135,7 @@ export class Projectile {
       throw new Error(`invalid damage value ${damage}`);
     }
     this.damage = Math.floor(damage);
+    this.rolledDamage = options.rolledDamage ?? this.damage;
     if (!targetIsLocation(to) && this.damage > to.currentStats.hitpoint) {
       this.damage = to.currentStats.hitpoint;
     }
@@ -227,7 +232,7 @@ export class Projectile {
       this.options.checkPrayerAtHit &&
       this.weapon?.isBlockable(this.from, this.to, { attackStyle: this.attackStyle })
     ) {
-      this.damage = 0;
+      this.damage = this.rolledDamage = 0;
     }
   }
 

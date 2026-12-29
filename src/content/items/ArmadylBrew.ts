@@ -52,11 +52,12 @@ export class ArmadylBrew extends Potion {
     super.drink(player);
 
     const healAmount = Math.floor(player.stats.hitpoint * 0.1) + 2;
+    // A reduced maximum cannot be boosted. The heal still uses the level.
+    const limit = player.maxHitpoints < player.stats.hitpoint
+      ? Math.max(player.maxHitpoints, player.currentStats.hitpoint)
+      : player.stats.hitpoint + healAmount;
     player.currentStats.hitpoint += healAmount;
-    player.currentStats.hitpoint = Math.max(
-      1,
-      Math.min(player.currentStats.hitpoint, player.stats.hitpoint + healAmount),
-    );
+    player.currentStats.hitpoint = Math.max(1, Math.min(player.currentStats.hitpoint, limit));
 
     const rangedBoost = Math.floor(player.stats.range * 0.1) + 4;
     const maxRangedBoost = Math.floor(player.stats.range * 0.1) + 4;
