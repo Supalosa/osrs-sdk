@@ -12,6 +12,10 @@ import { cacheSound } from "../../sdk/audio/CacheSoundEffects";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
 
 export class ZombieAxe extends MeleeWeapon {
+  override get equipSoundId(): number {
+    return CACHE_ASSETS.sounds.equipBattleaxe.id;
+  }
+
   get cacheItemId(): number { return CACHE_ASSETS.items.zombieAxe.id; }
   constructor() {
     super();
@@ -117,10 +121,9 @@ export class ZombieAxe extends MeleeWeapon {
   }
 
   get attackSound() {
-    // Slash retains the generic melee fallback until its sound is confirmed.
     const soundId = this.attackStyle() === AttackStyle.AGGRESSIVECRUSH
       ? CACHE_ASSETS.sounds.baxeCrush.id
-      : CACHE_ASSETS.sounds.meleeAttack.id;
+      : CACHE_ASSETS.sounds.baxeSlash.id;
     return new Sound(cacheSound(soundId), 0.1);
   }
 }

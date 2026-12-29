@@ -8,7 +8,7 @@ import { Sound } from "../../sdk/utils/SoundCache";
 
 import { cacheSound } from "../../sdk/audio/CacheSoundEffects";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
-import { ProjectileOptions } from "../../sdk/weapons/Projectile";
+import { mergeProjectileOptions, ProjectileOptions } from "../../sdk/weapons/Projectile";
 import { AttackBonuses } from "../../sdk/gear/Weapon";
 import { Unit } from "../../sdk/Unit";
 import { Pathing } from "../../sdk/Pathing";
@@ -17,11 +17,20 @@ import { Assets } from "../../sdk/utils/Assets";
 import { PlayerAnimationIndices } from "../../sdk/rendering/GLTFAnimationConstants";
 
 export class BlackChinchompa extends RangedWeapon {
+  override get equipSoundId(): number {
+    return CACHE_ASSETS.sounds.equipFun.id;
+  }
+
   get cacheItemId(): number { return CACHE_ASSETS.items.blackChinchompa.id; }
   maxConcurrentHits = 9;
 
   constructor() {
-    super();
+    super({
+      visuals: {
+        spotAnim: { id: CACHE_ASSETS.spotAnims.blackChinchompaProjectile.id },
+        startCycleOffset: 21,
+      },
+    });
     this.bonuses = {
       attack: {
         stab: 0,
@@ -101,7 +110,7 @@ export class BlackChinchompa extends RangedWeapon {
     return new Sound(cacheSound(CACHE_ASSETS.sounds.chinchompaAttack.id), 0.1);
   }
 
-  get attackLandingSound() {
+  private get explosionSound() {
     return new Sound(cacheSound(CACHE_ASSETS.sounds.chinchompaImpact.id), 0.1);
   }
 
@@ -120,6 +129,13 @@ export class BlackChinchompa extends RangedWeapon {
   }
 
   attack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}) {
+    // Traced from three throws at two and three tiles.
+    options = mergeProjectileOptions(options, {
+      visuals: {
+        endCycleOffset: 32 + 5 * this.projectileDistance(from, to),
+        impactSound: this.explosionSound,
+      },
+    });
     if (this.aoe.length) {
       const alreadyCastedOn: Unit[] = [to];
       const initialResult = super.attack(from, to, bonuses, options);

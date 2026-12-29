@@ -6,6 +6,10 @@ import { CACHE_ASSETS } from "../../assets/CacheAssets";
 import { Assets } from "../../sdk/utils/Assets";
 
 export class AvernicDefender extends Offhand {
+  override get equipSoundId(): number {
+    return CACHE_ASSETS.sounds.equipFun.id;
+  }
+
   get cacheItemId(): number { return CACHE_ASSETS.items.avernicDefender.id; }
   inventorySprite: HTMLImageElement = ImageLoader.createImage(this.inventoryImage);
 

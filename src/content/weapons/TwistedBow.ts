@@ -5,23 +5,21 @@ import { AttackBonuses } from "../../sdk/gear/Weapon";
 import { ItemName } from "../../sdk/ItemName";
 import { PlayerAnimationIndices } from "../../sdk/rendering/GLTFAnimationConstants";
 import { Unit } from "../../sdk/Unit";
-import { Assets } from "../../sdk/utils/Assets";
 import { Sound, SoundCache } from "../../sdk/utils/SoundCache";
 import { RangedWeapon } from "../../sdk/weapons/RangedWeapon";
 
 import TbowInventImage from "../../assets/images/weapons/twistedBow.png";
 import { cacheSound } from "../../sdk/audio/CacheSoundEffects";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
-import { ArcProjectileMotionInterpolator } from "../../sdk/weapons/Projectile";
+import { ArcProjectileMotionInterpolator, mergeProjectileOptions, ProjectileOptions } from "../../sdk/weapons/Projectile";
 
 export class TwistedBow extends RangedWeapon {
   get cacheItemId(): number { return CACHE_ASSETS.items.twistedBow.id; }
   constructor(geno = false) {
     super({
       visuals: {
-        modelScale: 1 / 128,
-        startCycleOffset: 30,
-        hitEarlyCycleOffset: 30,
+        spotAnim: { id: CACHE_ASSETS.spotAnims.dragonArrowProjectile.id },
+        startCycleOffset: 41,
         verticalOffset: -0.75,
         motionInterpolator: new ArcProjectileMotionInterpolator(1),
       },
@@ -53,6 +51,13 @@ export class TwistedBow extends RangedWeapon {
       },
     };
     SoundCache.preload(this.attackSound.src);
+  }
+
+  override attack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}): boolean {
+    // Traced from 136 shots at distances from 1 to 10. The arrow's flight is separate from its hit tick.
+    return super.attack(from, to, bonuses, mergeProjectileOptions(options, {
+      visuals: { endCycleOffset: 46 + 5 * this.projectileDistance(from, to) },
+    }));
   }
 
   compatibleAmmo(): ItemName[] {
@@ -118,8 +123,7 @@ export class TwistedBow extends RangedWeapon {
     return PlayerAnimationIndices.FireBow;
   }
 
-  ProjectileModel = Assets.getAssetUrl("models/dragon_arrow.glb");
-  get projectileModel() {
-    return this.ProjectileModel;
+  override get attackSpotAnim() {
+    return { id: CACHE_ASSETS.spotAnims.dragonArrowAttack.id, height: 96 };
   }
 }

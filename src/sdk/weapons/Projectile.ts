@@ -60,6 +60,8 @@ export interface ProjectileVisuals {
   hitEarlyCycleOffset?: number;
   // Sound to play when the projectile is visually launched (i.e. after startCycleOffset)
   projectileSound?: Sound;
+  // Sound to play when the projectile visually lands (i.e. at the end cycle)
+  impactSound?: Sound;
   model?: string;
   modelScale?: number;
   /** Cache spotanim to use as the projectile model. */
@@ -244,6 +246,7 @@ export class ProjectileGraphic extends Renderable {
   private readonly endCycle: number;
   private elapsedCycles = 0;
   private projectileSoundPlayed = false;
+  private impactSoundPlayed = false;
 
   constructor(readonly projectile: Projectile) {
     super();
@@ -267,12 +270,24 @@ export class ProjectileGraphic extends Renderable {
   clientTick() {
     this.elapsedCycles++;
     this.playProjectileSound();
+    this.playImpactSound();
   }
 
   private playProjectileSound() {
     const sound = this.projectile.options.visuals.projectileSound;
     if (this.projectileSoundPlayed || this.elapsedCycles < this.startCycle || !Settings.playsAudio || !sound) return;
     this.projectileSoundPlayed = true;
+    this.playSound(sound);
+  }
+
+  private playImpactSound() {
+    const { impactSound, hidden } = this.projectile.options.visuals;
+    if (this.impactSoundPlayed || this.elapsedCycles < this.endCycle || hidden || !Settings.playsAudio || !impactSound) return;
+    this.impactSoundPlayed = true;
+    this.playSound(impactSound);
+  }
+
+  private playSound(sound: Sound) {
     const player = Trainer.player;
     let volumeRatio = this.projectile.from === player || this.projectile.to === player
       ? 1

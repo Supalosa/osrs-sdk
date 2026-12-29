@@ -6,14 +6,13 @@ import { ItemName } from "../../sdk/ItemName";
 import { Unit } from "../../sdk/Unit";
 import { AttackBonuses } from "../../sdk/gear/Weapon";
 import { AttackStyle, AttackStyleTypes } from "../../sdk/AttackStylesController";
-import { ArcProjectileMotionInterpolator, Projectile, ProjectileOptions } from "../../sdk/weapons/Projectile";
+import { ArcProjectileMotionInterpolator, mergeProjectileOptions, ProjectileOptions } from "../../sdk/weapons/Projectile";
 
 import { cacheSound } from "../../sdk/audio/CacheSoundEffects";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
 import { Sound, SoundCache } from "../../sdk/utils/SoundCache";
 
 import { PlayerAnimationIndices } from "../../sdk/rendering/GLTFAnimationConstants";
-import { Assets } from "../../sdk/utils/Assets";
 
 export class Blowpipe extends RangedWeapon {
   override get equipSoundId(): number {
@@ -26,8 +25,8 @@ export class Blowpipe extends RangedWeapon {
   constructor() {
     super({
       visuals: {
-        modelScale: 1 / 128,
-        startCycleOffset: 30,
+        spotAnim: { id: CACHE_ASSETS.spotAnims.dragonDartProjectile.id },
+        startCycleOffset: 32,
         verticalOffset: -0.75,
         motionInterpolator: new ArcProjectileMotionInterpolator(0.5),
       },
@@ -95,19 +94,25 @@ export class Blowpipe extends RangedWeapon {
     return 0.5;
   }
 
+  override attack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}): boolean {
+    // Traced from one shot at one tile. The step per tile is an estimate.
+    return super.attack(from, to, bonuses, mergeProjectileOptions(options, {
+      visuals: { endCycleOffset: 32 + 5 * this.projectileDistance(from, to) },
+    }));
+  }
+
   specialAttack(from: Unit, to: Unit, bonuses: AttackBonuses = {}, options: ProjectileOptions = {}) {
     super.specialAttack(from, to, bonuses, options);
     bonuses.isSpecialAttack = true;
-    // BP special attack takes an extra tick to land
-    const didAttack = super.attack(from, to, bonuses, {
-      ...options,
-      reduceDelay: -1,
+    // Traced from one shot at two tiles, which hit on the same tick as a normal dart.
+    // The step per tile is an estimate.
+    const didAttack = super.attack(from, to, bonuses, mergeProjectileOptions(options, {
       visuals: {
-        hitEarlyCycleOffset: 30,
-        startCycleOffset: 30,
+        spotAnim: { id: CACHE_ASSETS.spotAnims.blowpipeSpecialProjectile.id },
+        endCycleOffset: 36 + 5 * this.projectileDistance(from, to),
         projectileSound: this.specialAttackSound,
       },
-    });
+    }));
 
     const healAttackerBy = Math.floor(this.damageRoll / 2);
     from.currentStats.hitpoint += healAttackerBy;
@@ -153,10 +158,5 @@ export class Blowpipe extends RangedWeapon {
 
   get attackAnimationId() {
     return PlayerAnimationIndices.FireBlowpipe;
-  }
-
-  ProjectileModel = Assets.getAssetUrl("models/dragon_dart.glb");
-  get projectileModel() {
-    return this.ProjectileModel;
   }
 }

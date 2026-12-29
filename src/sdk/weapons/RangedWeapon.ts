@@ -26,6 +26,13 @@ export class RangedWeapon extends Weapon {
     );
   }
 
+  /** Tiles from the attacker to the nearest tile of the target. */
+  protected projectileDistance(from: Unit, to: Unit) {
+    const { x, y } = from.location;
+    const [targetX, targetY] = to.getClosestTileTo(x, y);
+    return Math.max(Math.abs(x - targetX), Math.abs(y - targetY));
+  }
+
   calculateHitDelay(distance: number) {
     return Math.floor((3 + distance) / 6) + 1;
   }

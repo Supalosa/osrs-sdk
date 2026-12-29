@@ -72,6 +72,14 @@ export class TumekensShadow extends PoweredStaff {
     return 5;
   }
 
+  /**
+   * Recorded hits land one tick later than other magic attacks at every distance from 1 to 10.
+   * No misses were recorded, so they keep the usual delay. Accuracy is rolled before this runs.
+   */
+  override calculateHitDelay(distance: number) {
+    return super.calculateHitDelay(distance) + (this.lastHitHit ? 1 : 0);
+  }
+
   get attackSound(): Sound {
     return new Sound(cacheSound(CACHE_ASSETS.sounds.tumekensShadowAttack.id), 0.1);
   }
