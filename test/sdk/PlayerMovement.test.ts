@@ -30,6 +30,50 @@ test("walking enqueues only the authoritative one-tile step", () => {
   expect(player.visualPath.map(({ x, y }) => ({ x, y }))).toEqual([{ x: 3, y: 2 }]);
 });
 
+test.each([
+  [true, 1, 2],
+  [false, 2, 1],
+])("inverts running=%p for one path without changing the toggle", (running, inverted, normal) => {
+  const region = new TestRegion(30, 30);
+  const player = new Player(region, { x: 2, y: 2 });
+  player.running = running;
+  const step = () => {
+    const from = player.location.x;
+    player.moveTowardsDestination();
+    return player.location.x - from;
+  };
+
+  player.moveTo(20, 2, true);
+  expect([step(), step()]).toEqual([inverted, inverted]);
+  expect(player.running).toBe(running);
+  // Eating and drinking interrupt combat but keep the path and its speed.
+  player.interruptCombat();
+  expect(step()).toBe(inverted);
+
+  player.moveTo(20, 2);
+  expect(step()).toBe(normal);
+
+  // Using the toggle mid-path replaces the click's choice.
+  player.moveTo(20, 2, true);
+  player.running = !running;
+  expect(step()).toBe(inverted);
+  player.running = running;
+  expect(step()).toBe(normal);
+});
+
+test("walks an inverted path once run energy is empty", () => {
+  const region = new TestRegion(30, 30);
+  const player = new Player(region, { x: 2, y: 2 });
+  player.running = false;
+  player.currentStats.run = 1;
+  player.moveTo(20, 2, true);
+
+  player.moveTowardsDestination();
+  player.moveTowardsDestination();
+
+  expect(player.location.x).toBe(4);
+});
+
 test("uses movement poses supplied by the equipped weapon", () => {
   class CustomPoseWeapon extends Weapon {
     override get idleAnimationId() { return 101; }

@@ -63,7 +63,9 @@ export class Player extends Unit {
   currentStats: PlayerStats;
   xpDrops: XpDrop[] = [];
   overhead: BasePrayer;
-  running = true;
+  private _running = true;
+  // Speed of the current path when its click inverted the run toggle.
+  private pathRunning: boolean | null = null;
   cachedBonuses: UnitBonuses = null;
   useSpecialAttack = false;
   effects = new PlayerEffects();
@@ -138,6 +140,20 @@ export class Player extends Unit {
       this.nextAngle = targetAngle;
     }
     this.setAggro(null);
+  }
+
+  get running(): boolean {
+    return this._running;
+  }
+
+  // Changing the toggle also applies to the path in progress.
+  set running(running: boolean) {
+    this._running = running;
+    this.pathRunning = null;
+  }
+
+  private get isRunningPath(): boolean {
+    return this.pathRunning ?? this.running;
   }
 
   get color() {
@@ -338,8 +354,10 @@ export class Player extends Unit {
     this.clearXpDrops();
   }
 
-  moveTo(x: number, y: number) {
+  /** invertRun runs this path if the player is walking, or walks it if they are running, without changing the toggle. */
+  moveTo(x: number, y: number, invertRun = false) {
     this.interruptCombat();
+    this.pathRunning = invertRun ? !this.running : null;
     this.redXActive = false;
 
     this.manualSpellCastSelection = null;
@@ -452,6 +470,7 @@ export class Player extends Unit {
     this.aggro = mob;
     this.seekingItem = null;
     if (mob) {
+      this.pathRunning = null;
       this.redXTarget = mob;
       this.redXActive = true;
     }
@@ -460,6 +479,7 @@ export class Player extends Unit {
   setSeekingItem(item: Item) {
     this.interruptCombat();
     this.seekingItem = item;
+    this.pathRunning = null;
     this.redXActive = true;
   }
   determineDestination() {
@@ -626,7 +646,7 @@ export class Player extends Unit {
     // Pre-calculate the movement to determine actual speed used
     let actualMovementSpeed = 1; // default to walk
     if (willMoveThisTick) {
-      const speed = this.running ? 2 : 1;
+      const speed = this.isRunningPath ? 2 : 1;
       const { path } = Pathing.path(this.region, this.location, this.destinationLocation, speed, this.aggro);
 
       // Actual movement speed is how many tiles we'll move this tick
@@ -638,7 +658,7 @@ export class Player extends Unit {
     }
 
     // Energy only drains when ACTUALLY running (moving 2 tiles this tick)
-    if (this.running && willMoveThisTick && actualMovementSpeed === 2) {
+    if (this.isRunningPath && willMoveThisTick && actualMovementSpeed === 2) {
       // New energy drain formula: ⌊60 + 67 * clamp[0,64](weight) / 64⌋ * (1 - agility / 300)
       const clampedWeight = Math.min(Math.max(0, this.weight), 64);
       const baseReduction = Math.floor(60 + (67 * clampedWeight) / 64);
@@ -678,7 +698,7 @@ export class Player extends Unit {
       return;
     }
 
-    const speed = this.running ? 2 : 1;
+    const speed = this.isRunningPath ? 2 : 1;
 
     const { path, destination } = Pathing.path(this.region, this.location, this.destinationLocation, speed, this.aggro);
     this.pathTargetLocation = destination;
@@ -702,14 +722,14 @@ export class Player extends Unit {
     // Walking advances one authoritative tile per server tick; running may
     // advance two. Do not enqueue the second look-ahead tile for a walker or
     // the visual queue grows faster than the true tile and falls behind.
-    const visualSteps = path.slice(0, this.running ? 2 : 1);
+    const visualSteps = path.slice(0, this.isRunningPath ? 2 : 1);
     if (this.consumesSpace) {
       visualSteps.forEach(({ x, y }) => this.region.clearTileCollisionFlags(x, y, this.size));
       this.region.setTileCollisionFlags(this.location.x, this.location.y, this.size);
     }
     const newTiles = visualSteps.map((pos) => ({
       ...pos,
-      run: this.running && path.length >= 2,
+      run: this.isRunningPath && path.length >= 2,
     }));
     if (ENABLE_POSITION_DEBUG) {
       newTiles.forEach((tile) => {
