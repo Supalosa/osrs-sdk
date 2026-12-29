@@ -487,6 +487,9 @@ export class Player extends Unit {
     this.seekingItem = item;
     this.pathRunning = null;
     this.redXActive = true;
+    // The click sets the route, so it replaces the old one even if the item is
+    // underfoot, and stays if a gear switch then cancels the Take.
+    this.destinationLocation = item.groundLocation;
   }
   determineDestination() {
     if (this.aggro) {
@@ -543,8 +546,6 @@ export class Player extends Unit {
         // stop moving
         this.destinationLocation = this.location;
       }
-    } else if (this.seekingItem) {
-      this.destinationLocation = this.seekingItem.groundLocation;
     }
   }
   private getIdlePoseId() {

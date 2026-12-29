@@ -1,3 +1,4 @@
+import { Shark } from "../../src/content/items/Shark";
 import { Player } from "../../src/sdk/Player";
 import { Viewport } from "../../src/sdk/Viewport";
 import { World } from "../../src/sdk/World";
@@ -361,6 +362,37 @@ test("preserves diagonal target-facing when combat is cancelled in place", () =>
   expect(player.aggro).toBeNull();
   expect((player as any).restingAngle).toBeCloseTo(expected);
   expect((player as any).nextAngle).toBeCloseTo(expected);
+});
+
+test("taking an item underfoot replaces the route the player was running", () => {
+  const region = new TestRegion(30, 30);
+  const player = new Player(region, { x: 5, y: 5 });
+  const shark = new Shark();
+  player.moveTo(20, 5);
+  player.movementStep();
+  region.addGroundItem(player, shark, 7, 5);
+
+  player.setSeekingItem(shark);
+  player.movementStep();
+
+  expect(player.inventory[0]).toBe(shark);
+  expect(player.location).toEqual({ x: 7, y: 5 });
+  player.movementStep();
+  expect(player.location).toEqual({ x: 7, y: 5 });
+});
+
+test("changing gear cancels a Take but keeps running to the item's tile", () => {
+  const region = new TestRegion(30, 30);
+  const player = new Player(region, { x: 5, y: 5 });
+  const shark = new Shark();
+  region.addGroundItem(player, shark, 8, 5);
+
+  player.setSeekingItem(shark);
+  player.equipmentChanged();
+  for (let tick = 0; tick < 4; tick++) player.movementStep();
+
+  expect(player.location).toEqual({ x: 8, y: 5 });
+  expect(region.groundItemsAtLocation(8, 5)).toEqual([shark]);
 });
 
 test("keeps diagonal running visually aligned with successive true tiles", () => {
