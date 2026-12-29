@@ -263,8 +263,7 @@ export class ClickController {
 
     const { mobs, players, groundItems, x, y } = clickedOn;
 
-    Trainer.player.interruptCombat();
-
+    // The queued action replaces the current one when it arrives.
     const inputController = InputController.controller;
     if (!e.shiftKey && mobs.length && mobs[0].canBeAttacked()) {
       this.redClick();
