@@ -1,3 +1,4 @@
+import { Shark } from "../../src/content/items/Shark";
 import { Entity } from "../../src/sdk/Entity";
 import { Player } from "../../src/sdk/Player";
 import { Viewport } from "../../src/sdk/Viewport";
@@ -22,6 +23,20 @@ class ResettableRegion extends TestRegion {
     return { player };
   }
 }
+
+test("removing a ground item leaves identical items on its tile", () => {
+  const region = new TestRegion(10, 10);
+  const player = new Player(region, { x: 2, y: 2 });
+  const sharks = [new Shark(), new Shark(), new Shark()];
+  sharks.forEach((shark) => region.addGroundItem(player, shark, 2, 2));
+
+  region.removeGroundItem(sharks[1], 2, 2);
+
+  const left = region.groundItemsAtLocation(2, 2);
+  expect(left).toHaveLength(2);
+  expect(left[0]).toBe(sharks[0]);
+  expect(left[1]).toBe(sharks[2]);
+});
 
 describe("region lifecycle", () => {
   test("reset clears stale tile collision flags before initialising the region", () => {

@@ -293,7 +293,8 @@ export abstract class Region {
   removeGroundItem(item: Item, x: number, y: number) {
     if (this.groundItems[x]) {
       if (this.groundItems[x][y]) {
-        remove(this.groundItems[x][y], item);
+        // lodash matches an object argument by its fields, which identical items share.
+        remove(this.groundItems[x][y], (other) => other === item);
       }
     }
   }
