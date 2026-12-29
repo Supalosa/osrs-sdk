@@ -48,6 +48,7 @@ export enum ItemName {
   RUBY_BOLTS_E = "Ruby bolts (e)",
   RUNE_CROSSBOW = "Rune Crossbow",
   RUNE_KITESHIELD = "Rune kiteshield",
+  SANFEW_SERUM = "Sanfew serum",
   SARADOMIN_BREW = "Saradomin Brew",
   SARADOMIN_COIF = "Saradomin coif",
   SARADOMIN_D_HIDE_BODY = "Saradomin d'hide body",

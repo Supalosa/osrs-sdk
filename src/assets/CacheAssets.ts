@@ -132,6 +132,7 @@ export const CACHE_ASSETS = {
     oathplateHelm: { id: 30750 },
     oathplateChest: { id: 30753 },
     oathplateLegs: { id: 30756 },
+    sanfewSerum: { id: 10925 },
     saradominBrew: { id: 6685 },
     staminaPotion: { id: 12625 },
     superCombatPotion: { id: 12695 },
