@@ -194,6 +194,15 @@ export class AttackStylesController {
     [AttackStyle.STAB]: 1,
   }
 
+  /** Invisible Defence levels the wielder gains while using each style. */
+  static attackStyleDefenceBonus: {[style in AttackStyle]?: number} = {
+    [AttackStyle.DEFENSIVE]: 3,
+    [AttackStyle.LONGRANGE]: 3,
+    [AttackStyle.LONG_FUSE]: 3,
+    [AttackStyle.CONTROLLED]: 1,
+    [AttackStyle.STAB]: 1,
+  }
+
   static controller: AttackStylesController = new AttackStylesController();
   stylesMap: AttackStyleStorage = {};
 
@@ -219,6 +228,10 @@ export class AttackStylesController {
     return xpTypes.map(({ skill, multiplier: skillMultiplier }) => {
       return new XpDrop(skill, damage * skillMultiplier * npcMultiplier, damage);
     });
+  }
+
+  getWeaponDefenceBonus(style: AttackStyle): number {
+    return AttackStylesController.attackStyleDefenceBonus[style] ?? 0;
   }
 
   getWeaponStrengthBonus(style: AttackStyle): number {

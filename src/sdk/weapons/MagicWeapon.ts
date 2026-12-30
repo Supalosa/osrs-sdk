@@ -116,7 +116,14 @@ export class MagicWeapon extends Weapon {
       }
     }
 
-    return (9 + to.currentStats.magic * prayerMultiplier) * (to.bonuses.defence.magic + 64);
+    if (to.type !== UnitTypes.PLAYER) {
+      return (9 + to.currentStats.magic) * (to.bonuses.defence.magic + 64);
+    }
+    // Players defend with 70% Magic and 30% Defence. Only Augury raises both.
+    const magic = Math.floor(to.currentStats.magic * (defencePrayer?.name === "Augury" ? prayerMultiplier : 1));
+    const defence = Math.floor(to.currentStats.defence * prayerMultiplier);
+    const level = Math.floor((magic * 7) / 10) + Math.floor((defence * 3) / 10) + this._defenderStanceBonus(to);
+    return (level + 8) * (to.bonuses.defence.magic + 64);
   }
 
   _maxHit(from: Unit, to: Unit, bonuses: AttackBonuses) {

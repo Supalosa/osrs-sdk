@@ -102,13 +102,6 @@ export class ZombieAxe extends MeleeWeapon {
     });
   }
 
-  override _defenceLevel(from: Unit, to: Unit, bonuses: AttackBonuses) {
-    return super._defenceLevel(from, to, {
-      ...bonuses,
-      styleBonus: this.attackStyle() === AttackStyle.DEFENSIVE ? 3 : 0,
-    });
-  }
-
   override get attackAnimationId() {
     return this.attackStyle() === AttackStyle.AGGRESSIVECRUSH
       ? PlayerAnimationIndices.ZombieAxeCrush

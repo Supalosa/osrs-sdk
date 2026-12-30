@@ -92,7 +92,7 @@ export class RangedWeapon extends Weapon {
     }
 
     return (
-      Math.floor(Math.floor(from.currentStats.range) * prayerMultiplier + (bonuses.isAccurate ? 3 : 0) + 8) *
+      Math.floor(Math.floor(from.currentStats.range) * prayerMultiplier + (bonuses.isAccurate ? 3 : 0) + (from.type === UnitTypes.MOB ? 9 : 8)) *
       bonuses.voidMultiplier
     );
   }
@@ -158,7 +158,9 @@ export class RangedWeapon extends Weapon {
       }
     }
 
-    return (to.currentStats.defence * prayerMultiplier + 9) * (to.bonuses.defence.range + 64);
+    const level = Math.floor(to.currentStats.defence * prayerMultiplier);
+    const bonus = to.type === UnitTypes.PLAYER ? this._defenderStanceBonus(to) + 8 : 9;
+    return (level + bonus) * (to.bonuses.defence.range + 64);
   }
 
   _accuracyMultiplier(from: Unit, to: Unit, bonuses: AttackBonuses) {

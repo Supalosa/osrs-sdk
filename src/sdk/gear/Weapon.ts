@@ -251,6 +251,12 @@ export class Weapon extends Equipment {
   _defenceRoll(from: Unit, to: Unit, bonuses: AttackBonuses) {
     return 0; // weapons implement this at the type tier
   }
+  /** The defender's own stance, not the attacker's: +3 defensive or longrange, +1 controlled. */
+  protected _defenderStanceBonus(to: Unit) {
+    const weapon = to.type === UnitTypes.PLAYER ? to.equipment.weapon : null;
+    return weapon ? AttackStylesController.controller.getWeaponDefenceBonus(weapon.attackStyle()) : 0;
+  }
+
   _maxHit(from: Unit, to: Unit, bonuses: AttackBonuses) {
     return 0; // weapons implement this at the type tier
   }

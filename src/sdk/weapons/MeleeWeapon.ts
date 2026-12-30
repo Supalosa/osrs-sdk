@@ -121,7 +121,7 @@ export class MeleeWeapon extends Weapon {
     }
 
     return Math.floor(
-      (Math.floor(from.currentStats.attack * prayerMultiplier) + bonuses.styleBonus + 8) * bonuses.voidMultiplier,
+      (Math.floor(from.currentStats.attack * prayerMultiplier) + bonuses.styleBonus + (from.type === UnitTypes.MOB ? 9 : 8)) * bonuses.voidMultiplier,
     );
   }
 
@@ -167,7 +167,7 @@ export class MeleeWeapon extends Weapon {
         prayerMultiplier = 1.25;
       }
     }
-    return Math.floor(from.currentStats.defence * prayerMultiplier) + bonuses.styleBonus + 8;
+    return Math.floor(to.currentStats.defence * prayerMultiplier) + this._defenderStanceBonus(to) + 8;
   }
 
   get isMeleeAttack() {

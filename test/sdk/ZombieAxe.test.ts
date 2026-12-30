@@ -30,7 +30,7 @@ describe("Zombie axe", () => {
 
   test("Chop grants accuracy and Attack XP; Block grants defence", () => {
     const weapon = new ZombieAxe();
-    const player = { type: UnitTypes.PLAYER, currentStats: { attack: 99, defence: 99 } } as Unit;
+    const player = { type: UnitTypes.PLAYER, currentStats: { attack: 99, defence: 99 }, equipment: { weapon } } as unknown as Unit;
     const bonuses = { effectivePrayers: {}, voidMultiplier: 1 };
     AttackStylesController.controller.setWeaponAttackStyle(weapon, AttackStyle.ACCURATE);
     expect(weapon._attackLevel(player, player, bonuses)).toBe(110);
