@@ -85,12 +85,12 @@ export function canVenatorBounceBetween(source: Mob, target: Mob): boolean {
   );
 }
 
-export function getNextVenatorBounceTarget(source: Mob): Mob | null {
+export function getNextVenatorBounceTarget(source: Mob, excluded?: Mob): Mob | null {
   for (const chunk of ChunkUtils.priorityGridOrder(source.chunkPosition)) {
     for (const candidate of source.region.getNpcsInChunk(chunk.x, chunk.y)) {
-      if (candidate === source || candidate.isDying() || candidate.currentStats.hitpoint <= 0) continue;
-      // TODO: Exclude NPCs which already have lethal damage queued once the
-      // engine exposes that state reliably.
+      if (candidate === source || candidate === excluded || candidate.isDying() || candidate.currentStats.hitpoint <= 0) continue;
+      // TODO: Exclude NPCs which already have lethal damage queued by other
+      // attacks once the engine exposes that state reliably.
       if (candidate.canBeAttacked() && canVenatorBounceBetween(source, candidate)) return candidate;
     }
   }

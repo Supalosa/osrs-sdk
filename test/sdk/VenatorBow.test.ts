@@ -119,6 +119,25 @@ describe("Venator bow", () => {
     expect(getNextVenatorBounceTarget(source)).toBe(newerEastTarget);
   });
 
+  test.each([
+    [2, "primary"], [1, "next in order"],
+  ])("with %i Hitpoints left on the primary, a hit of one sends the second bounce to the %s", (hitpoint, last) => {
+    const region = new TestRegion(24, 24);
+    const player = new Player(region, { x: 4, y: 7 });
+    const next = new OneTileNpc(region, { x: 8, y: 6 }, {});
+    const primary = new OneTileNpc(region, { x: 8, y: 7 }, {});
+    const first = new OneTileNpc(region, { x: 9, y: 7 }, {});
+    [next, primary, first].forEach((mob) => region.addMob(mob));
+    primary.currentStats.hitpoint = hitpoint;
+    const bow = new VenatorBow();
+    player.equipment.weapon = bow;
+    Random.setRandom(() => 0);
+    bow.attack(player, primary, { attackStyle: "range" });
+    expect(first.incomingProjectiles).toHaveLength(1);
+    expect(primary.incomingProjectiles).toHaveLength(last === "primary" ? 2 : 1);
+    expect(next.incomingProjectiles).toHaveLength(last === "primary" ? 0 : 1);
+  });
+
   test("measures flight to the nearest occupied tile of a large target", () => {
     const region = new TestRegion(24, 24);
     const player = new Player(region, { x: 16, y: 7 });

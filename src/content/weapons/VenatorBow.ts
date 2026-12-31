@@ -69,6 +69,8 @@ export class VenatorBow extends RangedWeapon {
       visuals: { startCycleOffset: PRIMARY_START_CYCLE, endCycleOffset: primaryEnd },
     }));
     if (!didAttack || !(to instanceof Mob)) return didAttack;
+    // Read before the bounces roll their own damage.
+    const primaryDies = this.damage >= to.currentStats.hitpoint;
 
     const firstBounce = getNextVenatorBounceTarget(to);
     if (!firstBounce) return didAttack;
@@ -84,7 +86,8 @@ export class VenatorBow extends RangedWeapon {
       CACHE_ASSETS.sounds.venatorBowRicochetFirst.id,
     );
 
-    const secondBounce = getNextVenatorBounceTarget(firstBounce);
+    // The second bounce skips a primary target which the first arrow kills.
+    const secondBounce = getNextVenatorBounceTarget(firstBounce, primaryDies ? to : undefined);
     if (secondBounce) {
       this.queueBounce(
         from,
