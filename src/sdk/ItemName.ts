@@ -93,4 +93,8 @@ export enum ItemName {
   CONFLICTION_GAUNTLETS = "Confliction gauntlets",
   TUMEKENS_SHADOW = "Tumeken's shadow",
   VENATOR_BOW = "Venator bow",
+  NEITIZNOT_FACEGUARD = "Neitiznot faceguard",
+  BLOOD_MOON_TASSETS = "Blood Moon tassets",
+  BLOOD_MOON_CHESTPLATE = "Blood Moon chestplate",
+  BLOOD_MOON_HELM = "Blood Moon helm",
 }
