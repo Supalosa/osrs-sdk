@@ -3,7 +3,6 @@ import { AttackStyle, AttackStyleTypes } from "../../sdk/AttackStylesController"
 import { AttackBonuses } from "../../sdk/gear/Weapon";
 import { ItemName } from "../../sdk/ItemName";
 import { Random } from "../../sdk/Random";
-import { PlayerAnimationIndices } from "../../sdk/rendering/GLTFAnimationConstants";
 import { Unit } from "../../sdk/Unit";
 import { MeleeWeapon } from "../../sdk/weapons/MeleeWeapon";
 import { ProjectileOptions } from "../../sdk/weapons/Projectile";
@@ -77,7 +76,7 @@ export class DragonClaws extends MeleeWeapon {
   }
 
   override get attackAnimationId(): number {
-    return PlayerAnimationIndices.SwordSlash;
+    return CACHE_ASSETS.playerAnimations.dragonClawsSlash.id;
   }
 
   override get specialAttackAnimationId(): number {

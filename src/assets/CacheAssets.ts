@@ -39,6 +39,7 @@ export const CACHE_ASSETS = {
     dying: { id: 836 },
     castSpell: { id: 711 },
     dragonClawsAttack: { id: 7514 },
+    dragonClawsSlash: { id: 393 },
     tumekensShadowIdle: { id: 9494 },
     tumekensShadowWalk: { id: 1703 },
     tumekensShadowRun: { id: 1707 },
