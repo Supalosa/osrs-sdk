@@ -9,10 +9,11 @@ export interface ChunkPosition {
 }
 
 export class ChunkUtils {
-  static fromLocation(location: Location): ChunkPosition {
+  /** @param origin the north-west tile of chunk (0, 0). */
+  static fromLocation(location: Location, origin: Location = { x: 0, y: 0 }): ChunkPosition {
     return {
-      x: Math.floor(location.x / CHUNK_SIZE),
-      y: Math.floor(location.y / CHUNK_SIZE),
+      x: Math.floor((location.x - origin.x) / CHUNK_SIZE),
+      y: Math.floor((location.y - origin.y) / CHUNK_SIZE),
     };
   }
 

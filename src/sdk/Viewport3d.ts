@@ -431,10 +431,10 @@ export class Viewport3d implements ViewportDelegate {
     this.scene.add(this.tileCollisionDebugMesh);
 
     const chunkBoundaryVertices: number[] = [];
-    for (let x = 0; x <= region.width; x += CHUNK_SIZE) {
+    for (let x = region.chunkOrigin.x; x <= region.width; x += CHUNK_SIZE) {
       chunkBoundaryVertices.push(x, GROUND_OVERLAY_Y, -1, x, GROUND_OVERLAY_Y, region.height - 1);
     }
-    for (let y = 0; y <= region.height; y += CHUNK_SIZE) {
+    for (let y = region.chunkOrigin.y; y <= region.height; y += CHUNK_SIZE) {
       const floorY = y - 1;
       chunkBoundaryVertices.push(0, GROUND_OVERLAY_Y, floorY, region.width, GROUND_OVERLAY_Y, floorY);
     }

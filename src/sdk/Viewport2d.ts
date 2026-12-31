@@ -34,11 +34,11 @@ export class Viewport2d implements ViewportDelegate {
     if (Settings.chunkDebug) {
       region.context.save();
       region.context.beginPath();
-      for (let x = 0; x <= region.width; x += CHUNK_SIZE) {
+      for (let x = region.chunkOrigin.x; x <= region.width; x += CHUNK_SIZE) {
         region.context.moveTo(x * Settings.tileSize, 0);
         region.context.lineTo(x * Settings.tileSize, region.height * Settings.tileSize);
       }
-      for (let y = 0; y <= region.height; y += CHUNK_SIZE) {
+      for (let y = region.chunkOrigin.y; y <= region.height; y += CHUNK_SIZE) {
         region.context.moveTo(0, y * Settings.tileSize);
         region.context.lineTo(region.width * Settings.tileSize, y * Settings.tileSize);
       }

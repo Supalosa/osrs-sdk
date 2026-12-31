@@ -262,7 +262,7 @@ export abstract class Unit extends Renderable {
     this.aggro = options.aggro || null;
     this.perceivedLocation = { ...location };
     this.location = { ...location };
-    this.chunkPosition = ChunkUtils.fromLocation(location);
+    this.chunkPosition = ChunkUtils.fromLocation(location, region?.chunkOrigin);
     this.renderFromLocation = { ...location };
     this.renderPositionTimestamp = window.performance.now();
     this.setStats();
@@ -750,7 +750,8 @@ export abstract class Unit extends Renderable {
   }
 
   setLocation(location: Location) {
-    const updateCollisionFlags = this.region?.hasUnit(this) && this.consumesSpace;
+    const inRegion = this.region?.hasUnit(this);
+    const updateCollisionFlags = inRegion && this.consumesSpace;
     if (updateCollisionFlags) {
       this.region.clearTileCollisionFlags(this.location.x, this.location.y, this.size);
     }
@@ -761,7 +762,9 @@ export abstract class Unit extends Renderable {
     this.visualPath = [];
     this.visualMovementActive = false;
     this.delayedMovementTicks = 0;
-    this.region?.refreshUnitChunk(this);
+    // A unit placed before it joins gets its chunk order on joining, so units
+    // that appear together are ordered as they were added.
+    if (inRegion) this.region.refreshUnitChunk(this);
     if (updateCollisionFlags) {
       this.region.setTileCollisionFlags(this.location.x, this.location.y, this.size);
     }

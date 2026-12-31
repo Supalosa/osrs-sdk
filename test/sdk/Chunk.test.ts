@@ -11,6 +11,21 @@ describe("chunk priority", () => {
     expect(ChunkUtils.fromLocation({ x: -1, y: -1 })).toEqual({ x: -1, y: -1 });
   });
 
+  test("a region's chunk origin moves the boundaries", () => {
+    class OffsetRegion extends TestRegion {
+      override get chunkOrigin() { return { x: 2, y: 5 }; }
+    }
+    const region = new OffsetRegion(32, 32);
+    const chunkAt = (x: number, y: number) => {
+      const npc = new TestNpc(region, { x, y }, {});
+      region.addMob(npc);
+      return npc.chunkPosition;
+    };
+    expect(chunkAt(17, 20)).toEqual({ x: 1, y: 1 });
+    expect(chunkAt(18, 20)).toEqual({ x: 2, y: 1 });
+    expect(chunkAt(18, 21)).toEqual({ x: 2, y: 2 });
+  });
+
   test("returns the NE-to-SW column-major priority grid in SDK coordinates", () => {
     expect(ChunkUtils.priorityGridOrder({ x: 4, y: 5 })).toEqual([
       { x: 5, y: 4 },

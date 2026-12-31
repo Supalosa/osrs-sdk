@@ -121,9 +121,17 @@ export abstract class Region {
       || this.newMobs.some((mob) => mob === unit);
   }
 
+  /**
+   * The north-west tile of the region's first whole map chunk. Override it when
+   * the region's own coordinates do not start on a game chunk boundary.
+   */
+  get chunkOrigin(): Location {
+    return { x: 0, y: 0 };
+  }
+
   /** Assign a fresh order when a unit first appears or crosses a chunk boundary. */
   refreshUnitChunk(unit: Unit) {
-    const chunkPosition = ChunkUtils.fromLocation(unit.location);
+    const chunkPosition = ChunkUtils.fromLocation(unit.location, this.chunkOrigin);
     if (unit.chunkOrder >= 0 && ChunkUtils.equals(unit.chunkPosition, chunkPosition)) return;
 
     unit.chunkPosition = chunkPosition;
