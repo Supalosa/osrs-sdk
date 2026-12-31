@@ -139,7 +139,8 @@ export class World {
 
     // TODO: Clean up this since its now region based
     if (region.newMobs.length) {
-      region.mobs.unshift(...region.newMobs);
+      // NPCs act in the order they joined the region.
+      region.mobs.push(...region.newMobs);
       region.newMobs = [];
     }
 

@@ -35,6 +35,10 @@ export class Mob extends Unit {
   static mobIdTracker = 0;
   mobId: number = Mob.mobIdTracker++;
   hasResurrected = false;
+  /** Set once a despawning mob has given up its tiles. */
+  releasedTiles = false;
+  /** Whether this mob stood on its target when it began this tick's movement. */
+  private startedTickOnAggro = false;
   attackFeedback: AttackIndicators;
   stats: UnitStats;
   currentStats: UnitStats;
@@ -163,21 +167,30 @@ export class Mob extends Unit {
     super.timerStep();
   }
 
+  private isOnAggro() {
+    return !!this.aggro && Collision.collisionMath(
+      this.location.x,
+      this.location.y,
+      this.size,
+      this.aggro.location.x,
+      this.aggro.location.y,
+      1,
+    );
+  }
+
   private isRedXStalled() {
     const player = this.aggro?.type === UnitTypes.PLAYER ? (this.aggro as Player) : null;
     return player?.redXActive
       && player.redXTarget === this
-      && Collision.collisionMath(
-        this.location.x,
-        this.location.y,
-        this.size,
-        this.aggro.location.x,
-        this.aggro.location.y,
-        1,
-      );
+      && this.isOnAggro();
   }
 
   override movementStep() {
+    if (this.dying === 1 && this.consumesSpace && !this.releasedTiles) {
+      // It despawns this tick. Mobs acting after it can already take its tiles.
+      this.region.clearTileCollisionFlags(this.location.x, this.location.y, this.size);
+      this.releasedTiles = true;
+    }
     if (this.dying === 0 || this.currentStats.hitpoint <= 0) {
       return;
     }
@@ -185,6 +198,7 @@ export class Mob extends Unit {
       return;
     }
     let moved = false;
+    this.startedTickOnAggro = this.isOnAggro();
     this.setHasLOS();
     // Red-x prevents the overlapping NPC from entering its movement cycle at
     // all.
@@ -360,17 +374,8 @@ export class Mob extends Unit {
     this.attackStyle = this.attackStyleForNewAttack();
 
     const weaponIsAreaAttack = this.weapons[this.attackStyle].isAreaAttack;
-    let isUnderAggro = false;
-    if (!weaponIsAreaAttack) {
-      isUnderAggro = Collision.collisionMath(
-        this.location.x,
-        this.location.y,
-        this.size,
-        this.aggro.location.x,
-        this.aggro.location.y,
-        1,
-      );
-    }
+    // A mob which steps off its target this tick cannot attack until the next.
+    const isUnderAggro = !weaponIsAreaAttack && (this.startedTickOnAggro || this.isOnAggro());
     this.attackFeedback = AttackIndicators.NONE;
 
     if (!isUnderAggro && this.hasLOS && this.attackDelay <= 0) {

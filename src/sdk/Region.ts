@@ -151,7 +151,7 @@ export abstract class Region {
   }
 
   removeMob(mob: Mob) {
-    if (mob.consumesSpace) this.clearTileCollisionFlags(mob.location.x, mob.location.y, mob.size);
+    if (mob.consumesSpace && !mob.releasedTiles) this.clearTileCollisionFlags(mob.location.x, mob.location.y, mob.size);
     remove(this.mobs, mob);
     remove(this.newMobs, mob);
     if (this.primaryBoss === mob) this.primaryBoss = null;

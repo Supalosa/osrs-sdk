@@ -76,6 +76,20 @@ describe("actor timer and queue ordering", () => {
     expect(mob.currentStats.hitpoint).toBe(105);
   });
 
+  test("an NPC that steps off its target waits a tick before attacking", () => {
+    const attacker = new TestNpc(region, { x: 20, y: 20 }, { aggro: player });
+    attacker.stunned = 0;
+    attacker.attackDelay = 0;
+    region.addMob(attacker);
+    const attack = jest.spyOn(attacker, "attack").mockReturnValue(true);
+    jest.spyOn(attacker, "getNextMovementStep").mockReturnValue({ dx: 21, dy: 20 });
+    world.tickWorld();
+    expect(attacker.location).toEqual({ x: 21, y: 20 });
+    expect(attack).not.toHaveBeenCalled();
+    world.tickWorld();
+    expect(attack).toHaveBeenCalledTimes(1);
+  });
+
   test("an expired cooldown is visible in the queue and a new cooldown is not decremented again", () => {
     mob.attackDelay = 1;
     jest.spyOn(mob, "queueStep").mockImplementation(() => {

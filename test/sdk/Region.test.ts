@@ -14,6 +14,11 @@ class DeathAnimationNpc extends TestNpc {
   override async playAnimation() { return Promise.resolve(); }
 }
 
+class OneTileMeleeNpc extends TestNpc {
+  override get size() { return 1; }
+  override get attackRange() { return 1; }
+}
+
 class ResettableRegion extends TestRegion {
   nextPlayerLocation = { x: 2, y: 2 };
 
@@ -105,6 +110,45 @@ describe("region lifecycle", () => {
     world.tickRegion(region);
 
     expect(region.mobs).not.toContain(mob);
+  });
+
+  test("new mobs act after the mobs already in the region", () => {
+    const region = new TestRegion(10, 10);
+    const world = new World();
+    region.world = world;
+    world.addRegion(region);
+    Viewport.viewport = { tick: jest.fn() } as never;
+    const first = new TestNpc(region, { x: 2, y: 2 }, {});
+    const second = new TestNpc(region, { x: 5, y: 5 }, {});
+    region.addMob(first);
+    world.tickRegion(region);
+    region.addMob(second);
+    world.tickRegion(region);
+
+    expect(region.mobs).toEqual([first, second]);
+  });
+
+  test("a mob acting after a despawning mob takes its tile and keeps it claimed", () => {
+    const region = new TestRegion(10, 10);
+    const world = new World();
+    region.world = world;
+    world.addRegion(region);
+    Viewport.viewport = { tick: jest.fn() } as never;
+    const target = new Player(region, { x: 2, y: 5 });
+    const leaving = new OneTileMeleeNpc(region, { x: 4, y: 5 }, {});
+    const follower = new OneTileMeleeNpc(region, { x: 5, y: 5 }, { aggro: target });
+    follower.stunned = 0;
+    region.addMob(leaving);
+    region.addMob(follower);
+    leaving.dying = 2;
+
+    world.tickRegion(region);
+    expect(follower.location).toEqual({ x: 5, y: 5 });
+    world.tickRegion(region);
+
+    expect(region.mobs).toEqual([follower]);
+    expect(follower.location).toEqual({ x: 4, y: 5 });
+    expect(region.hasTileCollisionFlags(4, 5, 1)).toBe(true);
   });
 
   test("death animation completion only hides a mob and does not advance logical death", async () => {
