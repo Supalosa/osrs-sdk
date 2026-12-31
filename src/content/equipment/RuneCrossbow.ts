@@ -97,7 +97,7 @@ export class RuneCrossbow extends RangedWeapon {
       Random.get() < 0.066 &&
       from.currentStats.hitpoint - Math.floor(from.currentStats.hitpoint * 0.1) > 0
     ) {
-      this.damage = to.currentStats.hitpoint * 0.2;
+      this.damage = this.damageRoll = to.currentStats.hitpoint * 0.2;
       from.addProjectile(
         new Projectile(this, Math.floor(from.currentStats.hitpoint * 0.1), from, from, "rubyboltspec", {
           reduceDelay: 15,
@@ -108,7 +108,7 @@ export class RuneCrossbow extends RangedWeapon {
       from.equipment.ammo.itemName === ItemName.DIAMOND_BOLTS_E &&
       Random.get() < 0.11
     ) {
-      this.damage = this._calculateHitDamage(from, to, bonuses);
+      this.damage = this.damageRoll = this._calculateHitDamage(from, to, bonuses);
     } else if (from.equipment.ammo) {
       super.rollDamage(from, to, bonuses);
     } else {

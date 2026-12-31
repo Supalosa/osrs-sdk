@@ -31,6 +31,32 @@ describe("actor timer and queue ordering", () => {
     region.addMob(mob);
   });
 
+  test("mobs regain Hitpoints one tick after each interval, and a killing hit takes them too", () => {
+    jest.spyOn(mob, "healthRegeneration", "get").mockReturnValue({ amount: 5, ticks: 20 });
+    mob.currentStats.hitpoint = 10;
+    const hitpoints = [0];
+    let healed = 0;
+    for (let tick = 1; tick <= 40; tick++) {
+      world.tickWorld();
+      hitpoints.push(mob.currentStats.hitpoint);
+      healed += mob.healed;
+    }
+    expect([1, 20, 21, 40].map((tick) => hitpoints[tick])).toEqual([10, 10, 15, 15]);
+    expect(healed).toBe(0);
+    // Launched at 15 Hitpoints, landing on the tick the mob regains five.
+    const shot = new Projectile(null, 15, player, mob, "range", { setDelay: 1, rolledDamage: 30 });
+    mob.addProjectile(shot);
+    world.tickWorld();
+    expect([shot.damage, mob.currentStats.hitpoint]).toEqual([20, 0]);
+  });
+
+  test("regeneration stops at full Hitpoints", () => {
+    jest.spyOn(mob, "healthRegeneration", "get").mockReturnValue({ amount: 5, ticks: 20 });
+    mob.currentStats.hitpoint = mob.stats.hitpoint - 2;
+    for (let tick = 0; tick < 21; tick++) world.tickWorld();
+    expect(mob.currentStats.hitpoint).toBe(mob.stats.hitpoint);
+  });
+
   test("NPC timers precede queues, player queues precede timers, and both precede movement", () => {
     const order: string[] = [];
     for (const [name, unit] of [["npc", mob], ["player", player]] as const) {

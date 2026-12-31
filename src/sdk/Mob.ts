@@ -35,6 +35,8 @@ export class Mob extends Unit {
   static mobIdTracker = 0;
   mobId: number = Mob.mobIdTracker++;
   hasResurrected = false;
+  /** Hitpoints restored by heals this tick. Regeneration does not count, as it shows no hitsplat. */
+  healed = 0;
   /** Set once a despawning mob has given up its tiles. */
   releasedTiles = false;
   /** Whether this mob stood on its target when it began this tick's movement. */
@@ -59,6 +61,11 @@ export class Mob extends Unit {
 
   canBeAttacked() {
     return true;
+  }
+
+  /** Hitpoints regained every `ticks` ticks since spawning, or null for none. */
+  get healthRegeneration(): { amount: number; ticks: number } | null {
+    return null;
   }
 
   override setStats() {
@@ -155,7 +162,15 @@ export class Mob extends Unit {
     return { dx, dy };
   }
 
+  /** Restore up to this many Hitpoints and record them, so a client can show the heal. */
+  heal(amount: number) {
+    const healed = Math.max(0, Math.min(amount, this.stats.hitpoint - this.currentStats.hitpoint));
+    this.currentStats.hitpoint += healed;
+    this.healed += healed;
+  }
+
   override timerStep() {
+    this.healed = 0;
     if (this.dying === 0) return;
     this.age--;
     if (this.age > 0) {
@@ -165,6 +180,16 @@ export class Mob extends Unit {
       return;
     }
     super.timerStep();
+    // Traced: with an interval of 20 the gains come 21, 41, ... ticks after
+    // the spawn tick, ahead of hits landing on the same tick.
+    const regeneration = this.healthRegeneration;
+    const alive = -this.age;
+    if (regeneration && alive > 1 && (alive - 1) % regeneration.ticks === 0 && this.currentStats.hitpoint > 0) {
+      this.currentStats.hitpoint = Math.max(
+        this.currentStats.hitpoint,
+        Math.min(this.stats.hitpoint, this.currentStats.hitpoint + regeneration.amount),
+      );
+    }
   }
 
   private isOnAggro() {

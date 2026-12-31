@@ -845,6 +845,14 @@ export abstract class Unit extends Renderable {
         ) {
           return;
         }
+        if (this.type === UnitTypes.MOB) {
+          // Attacks cap damage at the Hitpoints a mob had when they launched.
+          // Traced: a killing hit also takes any it regained in flight.
+          projectile.damage = Math.max(
+            projectile.damage,
+            Math.min(projectile.rolledDamage, this.currentStats.hitpoint),
+          );
+        }
 
         if (projectile.damage < 0) {
           // subtracting a negative gives a positive
