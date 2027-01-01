@@ -52,6 +52,51 @@ test("player underneath a 3x3 NPC is pushed east when its west side is blocked",
   expect(player.destinationLocation).toEqual({ x: 8, y: 4 });
 });
 
+// Each tick: the target's tile after it moves, the player's tile, and "click" when the target is clicked again first.
+type ChaseTick = [target: [number, number], player: [number, number], click?: "click"];
+test.each<[string, number, [number, number], [number, number], ChaseTick[]]>([
+  [
+    "keeps to the clicked route until its last turn, even underneath the target",
+    3, [34, 22], [32, 16],
+    [[[33, 22], [32, 18]], [[32, 22], [32, 20]], [[32, 22], [31, 20]]],
+  ],
+  [
+    "takes a new route when the target is clicked again before the last turn",
+    3, [34, 22], [32, 16],
+    [[[33, 22], [32, 18]], [[32, 22], [32, 19], "click"]],
+  ],
+  [
+    "does not take a new route on the tick it runs past the last turn",
+    3, [21, 20], [20, 15],
+    [[[21, 19], [21, 17]], [[21, 19], [21, 16]]],
+  ],
+  [
+    "follows the target at once when the route has no turn",
+    2, [27, 13], [27, 19],
+    [[[27, 14], [27, 17]], [[27, 15], [27, 16]]],
+  ],
+])("a player chasing a moving NPC %s", (_, size, [mobX, mobY], [x, y], ticks) => {
+  const region = new TestRegion(53, 53);
+  region.world = new World();
+  const player = new Player(region, { x, y });
+  const mob = new PathingNpc(region, { x: mobX, y: mobY }, { aggro: player });
+  jest.spyOn(mob, "size", "get").mockReturnValue(size);
+  region.addPlayer(player);
+  region.addMob(mob);
+  [18, 33].forEach((pillarX) => region.addEntity(new ThreeTileMovementBlocker(region, { x: pillarX, y: 19 })));
+  player.running = true;
+  player.setAggro(mob);
+
+  const walked = ticks.map(([target, , click]) => {
+    if (click) player.setAggro(mob);
+    mob.location = { x: target[0], y: target[1] };
+    player.movementStep();
+    return [player.location.x, player.location.y];
+  });
+
+  expect(walked).toEqual(ticks.map(([, expected]) => expected));
+});
+
 test("red-x keeps an overlapping NPC stationary while the player walks out from underneath it", () => {
   const region = new TestRegion(20, 20);
   region.world = new World();

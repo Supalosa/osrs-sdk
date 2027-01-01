@@ -250,23 +250,12 @@ export class Pathing {
     };
   }
 
-  static path(region: Region, startPoint: Location, endPoint: Location, speed: number, seeking: Unit) {
+  static path(region: Region, startPoint: Location, endPoint: Location, speed: number) {
     let x: number, y: number;
     const pathResult = Pathing.constructPaths(region, startPoint, [endPoint]);
     const { path } = pathResult;
     if (path.length === 0) {
       return { x: startPoint.x, y: startPoint.y, path: [] };
-    }
-    if (seeking && Collision.collidesWithMob(region, path[0].x, path[0].y, 1, seeking)) {
-      path.shift();
-    }
-
-    if (path.length === 0) {
-      return {
-        x: startPoint.x,
-        y: startPoint.y,
-        path: [],
-      };
     }
 
     if (path.length <= speed) {

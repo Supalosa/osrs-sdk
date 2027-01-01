@@ -58,6 +58,8 @@ export class Player extends Unit {
   destinationLocation?: Location;
   // this is the location we are actually pathing towards
   pathTargetLocation?: Location;
+  // Tiles still to walk towards the target, nearest first.
+  private targetRoute: Location[] = [];
 
   stats: PlayerStats;
   currentStats: PlayerStats;
@@ -479,6 +481,8 @@ export class Player extends Unit {
       this.pathRunning = null;
       this.redXTarget = mob;
       this.redXActive = true;
+      // The click sets the route, before the target's next step.
+      this.routeToTarget();
     }
   }
 
@@ -507,47 +511,68 @@ export class Player extends Unit {
       );
       this.setHasLOS();
 
-      if (isUnderAggrodMob || !this.hasLOS) {
-        const seekingTiles: Location[] = [];
-        // "When clicking on an npc, object, or player, the requested tiles will be all tiles"
-        // "within melee range of the npc, object, or player."
-        // Start at the south-west tile so constructPaths can use it as the centre of its fallback search.
-        const aggroSize = this.aggro.size;
-        range(0, aggroSize).forEach((xx) => {
-          [-1, this.aggro.size].forEach((yy) => {
-            // Don't path into an unpathable object.
-            const px = this.aggro.location.x + xx;
-            const py = this.aggro.location.y - yy;
-            if (!Collision.collidesWithAnyEntities(this.region, px, py, 1)) {
-              seekingTiles.push({
-                x: px,
-                y: py,
-              });
-            }
-          });
-        });
-        range(0, aggroSize).forEach((yy) => {
-          [-1, this.aggro.size].forEach((xx) => {
-            // Don't path into an unpathable object.
-            const px = this.aggro.location.x + xx;
-            const py = this.aggro.location.y - yy;
-            if (!Collision.collidesWithAnyEntities(this.region, px, py, 1)) {
-              seekingTiles.push({
-                x: px,
-                y: py,
-              });
-            }
-          });
-        });
-        // Create paths to all npc tiles
-        const path = Pathing.constructPaths(this.region, this.location, seekingTiles);
-        this.destinationLocation = path.destination ?? this.location;
-      } else {
+      if (!isUnderAggrodMob && this.hasLOS) {
         // stop moving
         this.destinationLocation = this.location;
+        this.targetRoute = [];
+      } else if (!this.keepsTargetRoute()) {
+        this.routeToTarget();
       }
     }
   }
+
+  /**
+   * Until the last turn of a route, the player keeps to it even if the target moves. From that
+   * turn on, they route to the target again each tick.
+   */
+  private keepsTargetRoute() {
+    const [next] = this.targetRoute;
+    if (!next || !Pathing.canTileBePathedTo(this.region, next.x, next.y, 1)) return false;
+    const dx = next.x - this.location.x;
+    const dy = next.y - this.location.y;
+    return this.targetRoute.some(
+      ({ x, y }, i) => x !== this.location.x + dx * (i + 1) || y !== this.location.y + dy * (i + 1),
+    );
+  }
+
+  private routeToTarget() {
+    const seekingTiles: Location[] = [];
+    // "When clicking on an npc, object, or player, the requested tiles will be all tiles"
+    // "within melee range of the npc, object, or player."
+    // Start at the south-west tile so constructPaths can use it as the centre of its fallback search.
+    const aggroSize = this.aggro.size;
+    range(0, aggroSize).forEach((xx) => {
+      [-1, this.aggro.size].forEach((yy) => {
+        // Don't path into an unpathable object.
+        const px = this.aggro.location.x + xx;
+        const py = this.aggro.location.y - yy;
+        if (!Collision.collidesWithAnyEntities(this.region, px, py, 1)) {
+          seekingTiles.push({
+            x: px,
+            y: py,
+          });
+        }
+      });
+    });
+    range(0, aggroSize).forEach((yy) => {
+      [-1, this.aggro.size].forEach((xx) => {
+        // Don't path into an unpathable object.
+        const px = this.aggro.location.x + xx;
+        const py = this.aggro.location.y - yy;
+        if (!Collision.collidesWithAnyEntities(this.region, px, py, 1)) {
+          seekingTiles.push({
+            x: px,
+            y: py,
+          });
+        }
+      });
+    });
+    // Create paths to all npc tiles
+    const { path, destination } = Pathing.constructPaths(this.region, this.location, seekingTiles);
+    this.destinationLocation = destination ?? this.location;
+    this.targetRoute = path.reverse().slice(1);
+  }
+
   private getIdlePoseId() {
     return this.equipment.weapon ? this.equipment.weapon.idleAnimationId : PlayerAnimationIndices.Idle;
   }
@@ -642,6 +667,12 @@ export class Player extends Unit {
     }
   }
 
+  private nextSteps(speed: number) {
+    return this.aggro
+      ? { path: this.targetRoute.slice(0, 2), destination: this.destinationLocation }
+      : Pathing.path(this.region, this.location, this.destinationLocation, speed);
+  }
+
   moveTowardsDestination() {
     this.nextAngle = this.getTargetAngle();
 
@@ -654,7 +685,7 @@ export class Player extends Unit {
     let actualMovementSpeed = 1; // default to walk
     if (willMoveThisTick) {
       const speed = this.isRunningPath ? 2 : 1;
-      const { path } = Pathing.path(this.region, this.location, this.destinationLocation, speed, this.aggro);
+      const { path } = this.nextSteps(speed);
 
       // Actual movement speed is how many tiles we'll move this tick
       if (path.length >= 2) {
@@ -707,7 +738,7 @@ export class Player extends Unit {
 
     const speed = this.isRunningPath ? 2 : 1;
 
-    const { path, destination } = Pathing.path(this.region, this.location, this.destinationLocation, speed, this.aggro);
+    const { path, destination } = this.nextSteps(speed);
     this.pathTargetLocation = destination;
     if (!path.length || !destination) {
       return;
@@ -722,6 +753,7 @@ export class Player extends Unit {
       // Move one or two steps forward
       this.location = path[speed - 1];
     }
+    this.targetRoute = this.targetRoute.slice(speed);
     // Keep every tile step. The cache client's pathLength counts steps, and
     // its 6/8-unit catch-up speeds depend on that count. Collapsing a straight
     // two-tile run into one corner made the model fall progressively behind
