@@ -111,7 +111,7 @@ describe("pathfinding tests", () => {
     region.addPlayer(player);
     Viewport.viewport.setPlayer(player);
 
-    player.moveTo(14, 0);
+    player.moveTo(14, 5);
 
     expect(player.location).toEqual({ x: 14, y: 20 });
     world.tickWorld();
@@ -122,11 +122,11 @@ describe("pathfinding tests", () => {
     expect(player.location).toEqual({ x: 14, y: 14 });
     world.tickWorld();
     expect(player.location).toEqual({ x: 14, y: 14 });
-    // ensure the edge position (14, 14) is where the clickMarker stays
-    expect(player.pathTargetLocation).toEqual({ x: 14, y: 14 });
+    // The edge is the destination, so the click marker goes on arrival.
+    expect(player.pathTargetLocation).toBeNull();
     world.tickWorld();
     expect(player.location).toEqual({ x: 14, y: 14 });
-    expect(player.pathTargetLocation).toEqual({ x: 14, y: 14 });
+    expect(player.pathTargetLocation).toBeNull();
   });
 
   test("does not path back and forth on the west side", () => {

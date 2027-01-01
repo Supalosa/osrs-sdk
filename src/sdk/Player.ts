@@ -2,7 +2,7 @@
 
 import type { Projectile } from "./weapons/Projectile";
 import chebyshev from "chebyshev";
-import { filter, find, minBy, range, sumBy, uniq } from "lodash";
+import { filter, find, range, sumBy, uniq } from "lodash";
 import { BasePrayer } from "./BasePrayer";
 import { Collision } from "./Collision";
 import { Eating } from "./Eating";
@@ -372,43 +372,9 @@ export class Player extends Unit {
 
     this.pathTargetLocation = null;
 
-    const clickedOnEntities = Collision.collideableEntitiesAtPoint(this.region, x, y, 1);
-    if (clickedOnEntities.length) {
-      // Clicked on an entity, scan around to find the best spot to actually path to
-      const clickedOnEntity = clickedOnEntities[0];
-      const maxDist = Math.ceil(clickedOnEntity.size / 2);
-      let bestDistances = [];
-      let bestDistance = 9999;
-      for (let yOff = -maxDist; yOff < maxDist; yOff++) {
-        for (let xOff = -maxDist; xOff < maxDist; xOff++) {
-          const potentialX = x + xOff;
-          const potentialY = y + yOff;
-          const e = Collision.collideableEntitiesAtPoint(this.region, potentialX, potentialY, 1);
-          if (e.length === 0) {
-            const distance = Pathing.dist(potentialX, potentialY, x, y);
-            if (distance <= bestDistance) {
-              if (bestDistances[0] && bestDistances[0].bestDistance > distance) {
-                bestDistance = distance;
-                bestDistances = [];
-              }
-              bestDistances.push({
-                x: potentialX,
-                y: potentialY,
-                bestDistance,
-              });
-            }
-          }
-        }
-      }
-      const winner = minBy(bestDistances, (distance) =>
-        Pathing.dist(distance.x, distance.y, this.location.x, this.location.y),
-      );
-      if (winner) {
-        this.destinationLocation = { x: winner.x, y: winner.y };
-      }
-    } else {
-      this.destinationLocation = { x, y };
-    }
+    // A click on a tile that cannot be reached goes to the closest one within 10 tiles that can.
+    this.destinationLocation =
+      Pathing.constructPaths(this.region, this.location, [{ x, y }], true).destination ?? { ...this.location };
   }
 
   attack(): boolean {

@@ -125,3 +125,36 @@ test("red-x keeps an overlapping NPC stationary while the player walks out from 
   expect(mob.location).toEqual({ x: 5, y: 5 });
   expect(player.location).toEqual({ x: 4, y: 4 });
 });
+
+// The open tiles are x 3 to 15 and y 3 to 15.
+test.each([
+  ["reachable", { x: 6, y: 9 }, { x: 6, y: 9 }],
+  ["blocked", { x: 16, y: 9 }, { x: 15, y: 9 }],
+  ["beyond the wall", { x: 25, y: 9 }, { x: 15, y: 9 }],
+  ["over 10 tiles out", { x: 26, y: 9 }, { x: 12, y: 9 }],
+  ["over 10 tiles from the closest tile's row", { x: 1, y: 26 }, { x: 12, y: 9 }],
+])("a click on a tile that is %s", (_, click, destination) => {
+  const region = new TestRegion(40, 40);
+  region.world = new World();
+  const player = new Player(region, { x: 12, y: 9 });
+  region.addPlayer(player);
+  for (let i = 2; i <= 16; i++)
+    for (const [x, y] of [[i, 2], [i, 16], [2, i], [16, i]]) region.addEntity(new InvisibleMovementBlocker(region, { x, y }));
+
+  player.moveTo(click.x, click.y);
+
+  expect(player.destinationLocation).toEqual(destination);
+});
+
+test("a click inside a 3x3 blocker goes to the closest tile with the shortest route", () => {
+  const region = new TestRegion(20, 20);
+  region.world = new World();
+  const player = new Player(region, { x: 10, y: 9 });
+  region.addPlayer(player);
+  region.addEntity(new ThreeTileMovementBlocker(region, { x: 5, y: 10 }));
+
+  // The corner (7, 8) is one tile from both (8, 8) and (7, 7).
+  player.moveTo(7, 8);
+
+  expect(player.destinationLocation).toEqual({ x: 8, y: 8 });
+});

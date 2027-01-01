@@ -72,12 +72,14 @@ export class Pathing {
    * @param region
    * @param startPoint
    * @param endPoints array of valid end points. the first should be the SW tile.
+   * @param nearest when every end point is blocked, still path to the closest reachable tile
    * @returns
    */
   static constructPaths(
     region: Region,
     { x, y }: Location,
     endPoints: Location[],
+    nearest = false,
   ): {
     destination: Location | null;
     path: Location[];
@@ -85,7 +87,7 @@ export class Pathing {
     const unpathableEndPoints = endPoints.filter(
       (location) => !Pathing.canTileBePathedTo(region, location.x, location.y, 1),
     );
-    if (unpathableEndPoints.length === endPoints.length) {
+    if (unpathableEndPoints.length === endPoints.length && !nearest) {
       // no pathable end points
       return {
         destination: null,
@@ -201,8 +203,8 @@ export class Pathing {
     const swTile = endPoints[0];
     const minX = Math.max(minExploredX, swTile.x - 10);
     const minY = Math.max(minExploredY, swTile.y - 10);
-    const maxX = Math.max(maxExploredX, swTile.x + 10);
-    const maxY = Math.max(maxExploredY, swTile.y + 10);
+    const maxX = Math.min(maxExploredX, swTile.x + 10);
+    const maxY = Math.min(maxExploredY, swTile.y + 10);
 
     let bestBackupTile: Location | null = null;
     //let minEuclideanDistance = Pathing.dist(swTile.x, swTile.y, startPoint.x, startPoint.y);
