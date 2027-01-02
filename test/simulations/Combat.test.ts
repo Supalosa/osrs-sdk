@@ -153,6 +153,27 @@ describe("basic combat scenario", () => {
     Random.setRandom(originalRandom);
   });
 
+  test.each([
+    ["marks each Scythe hit that rolls its own maximum", () => 0.9999, 1000, [true, true, true]],
+    ["leaves lower rolls unmarked", () => 0.5, 1000, [false, false, false]],
+    ["leaves a maximum that the target's Hitpoints cut short unmarked", () => 0.9999, 1, [false, false, false]],
+  ])("%s", (_description, random, hitpoint, expected) => {
+    const region = new TestRegion(10, 10);
+    const attacker = new Player(region, { x: 4, y: 4 });
+    const target = new TestNpc(region, { x: 5, y: 5 }, {});
+    target.currentStats.hitpoint = hitpoint;
+    const scythe = new ScytheOfVitur();
+    jest.spyOn(scythe, "_hitChance").mockReturnValue(1);
+    const originalRandom = Random.randomFn;
+    Random.setRandom(random);
+
+    scythe.attack(attacker, target, {});
+    target.processIncomingAttacks();
+
+    expect(target.incomingProjectiles.map((projectile) => projectile.isMaxHit)).toEqual(expected);
+    Random.setRandom(originalRandom);
+  });
+
   test("a target-owned max-damage-roll buff is consumed by a ranged hit when it lands", () => {
     const region = new TestRegion(10, 10);
     const attacker = new TestNpc(region, { x: 4, y: 5 }, {});
@@ -259,6 +280,26 @@ describe("basic combat scenario", () => {
     expect(hits[1]).toBe(Math.floor(hits[0] / 2));
     expect(hits[2]).toBe(Math.floor(hits[1] / 2));
     expect(hits[3]).toBe(hits[2] + 1);
+    expect(target.incomingProjectiles.some((projectile) => projectile.isMaxHit)).toBe(false);
+    Random.setRandom(originalRandom);
+  });
+
+  test("Dragon Claws mark all four hits of their highest special attack", () => {
+    const region = new TestRegion(10, 10);
+    const attacker = new Player(region, { x: 4, y: 5 });
+    const target = new TestNpc(region, { x: 5, y: 5 }, {});
+    target.currentStats.hitpoint = 1000;
+    const originalRandom = Random.randomFn;
+    const rolls = [0, 0.9999];
+    Random.setRandom(() => rolls.shift());
+
+    const claws = new DragonClaws();
+    jest.spyOn(claws, "_maxHit").mockReturnValue(45);
+    claws.specialAttack(attacker, target);
+
+    // Traced: 44, 22, 11 and 12, each drawn as a maximum hit.
+    expect(target.incomingProjectiles.map((projectile) => projectile.damage)).toEqual([44, 22, 11, 12]);
+    expect(target.incomingProjectiles.every((projectile) => projectile.isMaxHit)).toBe(true);
     Random.setRandom(originalRandom);
   });
 });

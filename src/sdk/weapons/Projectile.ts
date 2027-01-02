@@ -82,6 +82,8 @@ export interface ProjectileOptions {
   setDelay?: number;
   /** Damage before the attack capped it at the target's Hitpoints. */
   rolledDamage?: number;
+  /** Whether rolledDamage is the most this hit could deal. */
+  maxHit?: boolean;
   // Reduce the computed delay of the projectile by this many ticks.
   reduceDelay?: number;
   cancelOnDeath?: boolean;
@@ -188,6 +190,11 @@ export class Projectile {
     this.totalDelay = this.remainingDelay;
     this.playSound(this.options.sound);
     this.graphic = new ProjectileGraphic(this);
+  }
+
+  /** Whether this deals the most it could. Traced: one that the target's Hitpoints cut short counts as an ordinary hit. */
+  get isMaxHit() {
+    return this.options.maxHit === true && this.damage > 0 && this.damage === this.rolledDamage;
   }
 
   isMeleeStyle() {

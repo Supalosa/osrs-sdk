@@ -52,6 +52,8 @@ export class Weapon extends Equipment {
 
   damage: number;
   damageRoll: number;
+  /** The most the last damage roll could be, or null without one: a miss, fixed damage or averaged damage. */
+  maximumRoll: number | null = null;
   lastHitHit = false;
   override selected = false;
   override inventorySprite: HTMLImageElement = ImageLoader.createImage(this.inventoryImage);
@@ -178,6 +180,7 @@ export class Weapon extends Equipment {
     bonuses.gearRangeMultiplier = bonuses.gearRangeMultiplier || 1;
     bonuses.overallMultiplier = bonuses.overallMultiplier || 1.0;
 
+    this.maximumRoll = null;
     this.rollDamage(from, to, bonuses);
 
     if (this.damage === -1) {
@@ -223,6 +226,7 @@ export class Weapon extends Equipment {
     const modifiers = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
     this.registerProjectile(from, to, bonuses, mergeProjectileOptions(options, {
       rolledDamage,
+      maxHit: rolledDamage === this.maximumRoll,
       consumeTargetMaxDamageRoll: modifiers.maxDamage && modifiers.consumeAfterDamage,
     }));
     const attackSpotAnim = this.attackSpotAnim;
@@ -250,10 +254,10 @@ export class Weapon extends Equipment {
 
   _calculateHitDamage(from: Unit, to: Unit, bonuses: AttackBonuses) {
     this.lastHitHit = true;
+    const maximum = this.maximumRoll = this._maxHit(from, to, bonuses);
     if (to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses }).maxDamage) {
-      return this._maxHit(from, to, bonuses);
+      return maximum;
     }
-    const maximum = this._maxHit(from, to, bonuses);
     const rolled = Math.floor(Random.get() * (maximum + 1));
     // Raise low rolls only after the accuracy check. Keep zero-damage
     // spells and monster rolls unchanged, and leave mitigation to attack().

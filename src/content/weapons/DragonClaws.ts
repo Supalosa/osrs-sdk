@@ -158,13 +158,17 @@ export class DragonClaws extends MeleeWeapon {
     };
 
     let hits: number[];
+    // Traced: each hit counts as a maximum by itself, when the highest roll would give it the same damage.
+    let maximums: number[] = [];
     if (Weapon.averagedDamage) {
       hits = protectedFromMelee ? [0, 0, 0, 0]
         : averageHits(rollModifiers.guaranteedHit ? 1 : this._hitChance(from, to, bonuses), maxHit, rollModifiers.maxDamage)
           .map((average) => to.wholeDamage(average));
       firstSuccessfulHit = 0;
     } else if (firstSuccessfulHit >= 0) {
-      hits = splitHits(firstSuccessfulHit, rollBetween(...damageRange(firstSuccessfulHit, maxHit)));
+      const [low, high] = damageRange(firstSuccessfulHit, maxHit);
+      hits = splitHits(firstSuccessfulHit, rollBetween(low, high));
+      maximums = splitHits(firstSuccessfulHit, Math.floor(high));
     } else if (Random.get() < 2 / 3) {
       const patterns = [
         [1, 1, 0, 0],
@@ -183,6 +187,7 @@ export class DragonClaws extends MeleeWeapon {
       this.grantXp(from, to);
       this.registerProjectile(from, to, bonuses, {
         ...options,
+        maxHit: damage === maximums[hit],
         consumeTargetMaxDamageRoll: rollModifiers.maxDamage && rollModifiers.consumeAfterDamage,
         sound: null,
         setDelay: hit < 2 ? 1 : 2,
