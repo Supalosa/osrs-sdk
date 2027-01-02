@@ -25,6 +25,8 @@ export enum ItemName {
   DAGON_HAI_ROBE_TOP = "Dagon'hai robe top",
   DEVOUT_BOOTS = "Devout Boots",
   DIAMOND_BOLTS_E = "Diamond bolts (e)",
+  ASCENSION_CROSSBOWS = "Ascension crossbows",
+  DIAMOND_ASCENSION_BOLTS_E = "Diamond ascension bolts (e)",
   DRAGON_ARROWS = "Dragon arrow",
   SEEKING_DRAGON_ARROWS = "Seeking dragon arrow",
   DRAGON_CLAWS = "Dragon claws",

@@ -180,7 +180,7 @@ export function Loadout({ loadout, onItemSelect, registry, getSubstitutes }: Loa
             >
               <ItemSlot
                 allowEmpty={!equipmentSlotsRequiringItems.has(slot.key)}
-                itemId={loadout.equipment[slot.key]}
+                itemId={loadout.equipment[slot.key] ?? null}
                 onItemSelect={(itemId) => onItemSelect({ kind: "equipment", slot: slot.key }, itemId)}
                 registry={registry}
                 substituteItemIds={getSubstitutes(slot.key, registry)}

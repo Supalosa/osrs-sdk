@@ -39,10 +39,7 @@ export class RangedWeapon extends Weapon {
 
   protected override minimumHit(from: Unit): number {
     // Apply the floor after scaling the max hit, including each Venator bounce.
-    const ammo = from.equipment.ammo?.itemName;
-    return ammo === ItemName.SEEKING_DRAGON_ARROWS && this.compatibleAmmo().includes(ammo)
-      ? 3
-      : super.minimumHit(from);
+    return this.loadedAmmo(from)?.itemName === ItemName.SEEKING_DRAGON_ARROWS ? 3 : super.minimumHit(from);
   }
 
   _calculatePrayerEffects(from: Unit, to: Unit, bonuses: AttackBonuses) {

@@ -76,6 +76,11 @@ export class Equipment extends Item {
     DelayedAction.registerDelayedAction(new DelayedAction(() => SoundCache.play(sound), 0));
   }
 
+  /** Whether this is a quiver, which has an ammunition slot of its own. */
+  get holdsAmmo(): boolean {
+    return false;
+  }
+
   get equipmentSetEffect(): typeof SetEffect {
     return null;
   }

@@ -4,6 +4,7 @@ import { BasePrayer } from "../BasePrayer";
 import { Unit, UnitTypes } from "../Unit";
 import { ImageLoader } from "../utils/ImageLoader";
 import { Equipment } from "../Equipment";
+import type { Ammo } from "./Ammo";
 import { Player } from "../Player";
 import { mergeProjectileOptions, Projectile, ProjectileOptions } from "../weapons/Projectile";
 import { find } from "lodash";
@@ -65,6 +66,14 @@ export class Weapon extends Equipment {
 
   compatibleAmmo(): ItemName[] {
     return [];
+  }
+
+  /** The ammunition this weapon fires, from the ammo slot or a worn quiver. Null if neither holds any it can fire. */
+  loadedAmmo(from: Unit): Ammo | null {
+    const { ammo, cape, quiverAmmo } = from.equipment;
+    const fires = (item?: Ammo) => item && this.compatibleAmmo().includes(item.itemName);
+    if (fires(ammo)) return ammo;
+    return cape?.holdsAmmo && fires(quiverAmmo) ? quiverAmmo : null;
   }
 
   attackStyleCategory(): AttackStyleTypes {
@@ -386,8 +395,14 @@ export class Weapon extends Equipment {
     return null;
   }
 
+  // Poses are semantic indices, or cache sequence IDs for a weapon with its own.
   get idleAnimationId() {
     return PlayerAnimationIndices.Idle;
+  }
+
+  /** Cache sequence for turning on the spot, or null for the standard one. */
+  get turnAnimationId(): number | null {
+    return null;
   }
 
   get walkAnimationId() {

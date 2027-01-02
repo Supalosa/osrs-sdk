@@ -55,6 +55,8 @@ export class UnitEquipment {
   ring?: Ring = null;
   cape?: Cape = null;
   ammo?: Ammo = null;
+  /** What a quiver holds. It stays here while the quiver is off, but only a worn quiver supplies it. */
+  quiverAmmo?: Ammo = null;
 }
 
 export interface UnitOptions {

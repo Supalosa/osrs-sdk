@@ -58,10 +58,15 @@ export class DizanasQuiver extends Cape {
     };
   }
 
+  override get holdsAmmo(): boolean {
+    return true;
+  }
+
   updateBonuses(gear: Equipment[]): void {
     const weapon = gear.find((item) => item?.type === EquipmentTypes.WEAPON);
-    const ammo = gear.find((item) => item?.type === EquipmentTypes.AMMO);
-    const charged = weapon instanceof RangedWeapon && ammo && weapon.compatibleAmmo().includes(ammo.itemName);
+    // A blessing can take up the ammo slot while the quiver holds the ammunition.
+    const charged = weapon instanceof RangedWeapon &&
+      gear.some((item) => item?.type === EquipmentTypes.AMMO && weapon.compatibleAmmo().includes(item.itemName));
     this.bonuses.attack.range = charged ? 28 : 18;
     this.bonuses.other.rangedStrength = charged ? 4 : 3;
   }

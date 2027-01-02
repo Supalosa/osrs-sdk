@@ -241,15 +241,10 @@ export class Player extends Unit {
       this.equipment.cape,
     ];
 
-    if (
-      this.equipment.weapon &&
-      this.equipment.ammo &&
-      this.equipment.weapon.compatibleAmmo().includes(this.equipment.ammo.itemName)
-    ) {
-      gear.push(this.equipment.ammo);
-    } else if (this.equipment.ammo && this.equipment.ammo.ammoType() == AmmoType.BLESSING) {
-      gear.push(this.equipment.ammo);
-    }
+    // Ammunition counts only while the weapon fires it. A blessing always does, also beside a quiver's ammunition.
+    const loadedAmmo = this.equipment.weapon?.loadedAmmo(this);
+    if (loadedAmmo) gear.push(loadedAmmo);
+    if (this.equipment.ammo?.ammoType() === AmmoType.BLESSING) gear.push(this.equipment.ammo);
 
     // updated gear bonuses
     this.cachedBonuses = Unit.emptyBonuses();
@@ -318,6 +313,7 @@ export class Player extends Unit {
       this.equipment.ring,
       this.equipment.cape,
       this.equipment.ammo,
+      this.equipment.quiverAmmo,
     ];
     gear = gear.concat(this.inventory);
     gear = filter(gear);

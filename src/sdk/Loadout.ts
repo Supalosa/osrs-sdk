@@ -9,6 +9,6 @@ export type LoadoutItemId = number | null;
  */
 export type Loadout = {
   name: string;
-  equipment: Record<keyof UnitEquipment, LoadoutItemId>;
+  equipment: Record<Exclude<keyof UnitEquipment, "quiverAmmo">, LoadoutItemId> & { quiverAmmo?: LoadoutItemId };
   inventory: LoadoutItemId[];
 };

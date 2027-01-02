@@ -91,9 +91,9 @@ export class RuneCrossbow extends RangedWeapon {
   }
 
   rollDamage(from: Unit, to: Unit, bonuses: AttackBonuses) {
+    const ammo = this.loadedAmmo(from) ?? from.equipment.ammo;
     if (
-      from.equipment.ammo &&
-      from.equipment.ammo.itemName === ItemName.RUBY_BOLTS_E &&
+      ammo?.itemName === ItemName.RUBY_BOLTS_E &&
       !Weapon.averagedDamage && // Bolt effects have no average, so they never trigger.
       Random.get() < 0.066 &&
       from.currentStats.hitpoint - Math.floor(from.currentStats.hitpoint * 0.1) > 0
@@ -105,13 +105,12 @@ export class RuneCrossbow extends RangedWeapon {
         }),
       );
     } else if (
-      from.equipment.ammo &&
-      from.equipment.ammo.itemName === ItemName.DIAMOND_BOLTS_E &&
+      ammo?.itemName === ItemName.DIAMOND_BOLTS_E &&
       !Weapon.averagedDamage &&
       Random.get() < 0.11
     ) {
       this.damage = this.damageRoll = this._calculateHitDamage(from, to, bonuses);
-    } else if (from.equipment.ammo) {
+    } else if (ammo) {
       super.rollDamage(from, to, bonuses);
     } else {
       this.damage = -1;

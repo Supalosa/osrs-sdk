@@ -28,6 +28,8 @@ export { CrystalLegs } from "./CrystalLegs";
 export { CrystalShield } from "./CrystalShield";
 export { DagonhaiRobeTop } from "./DagonhaiRobeTop";
 export { DevoutBoots } from "./DevoutBoots";
+export { AscensionCrossbows } from "./AscensionCrossbows";
+export { DiamondAscensionBoltsE } from "./DiamondAscensionBoltsE";
 export { DiamondBoltsE } from "./DiamondBoltsE";
 export { DizanasQuiver } from "./DizanasQuiver";
 export { DragonArrows } from "./DragonArrows";
