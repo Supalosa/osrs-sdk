@@ -93,9 +93,14 @@ export class MeleeWeapon extends Weapon {
     );
   }
 
+  /** The melee strength bonus that counts towards a hit, from everything the attacker wears. */
+  protected _meleeStrengthBonus(from: Unit) {
+    return from.bonuses.other.meleeStrength;
+  }
+
   _maxHit(from: Unit, to: Unit, bonuses: AttackBonuses) {
     return Math.floor(
-      Math.floor((this._strengthLevel(from, to, bonuses) * (from.bonuses.other.meleeStrength + 64) + 320) / 640) *
+      Math.floor((this._strengthLevel(from, to, bonuses) * (this._meleeStrengthBonus(from) + 64) + 320) / 640) *
         bonuses.gearMeleeMultiplier *
         bonuses.overallMultiplier,
     );

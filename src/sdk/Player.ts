@@ -196,6 +196,9 @@ export class Player extends Unit {
     return 5;
   }
 
+  /** A game message for this player's chatbox. Does nothing unless the host shows them. */
+  gameMessage(_text: string) {}
+
   // The item lands on the player's tile without stopping their movement.
   dropItem(slot: number) {
     const item = this.inventory[slot];

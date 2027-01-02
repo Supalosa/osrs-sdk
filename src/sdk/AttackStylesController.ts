@@ -150,6 +150,11 @@ export class AttackStylesController {
       [AttackStyle.AGGRESSIVECRUSH]: ImageLoader.createImage(AxeSmashImage),
       [AttackStyle.DEFENSIVE]: ImageLoader.createImage(AxeBlockImage),
     },
+    // The bulwark has no icons of its own here, so it borrows the axe's.
+    [AttackStyleTypes.BULWARK]: {
+      [AttackStyle.ACCURATE]: ImageLoader.createImage(AxeSmashImage),
+      [AttackStyle.DEFENSIVE]: ImageLoader.createImage(AxeBlockImage),
+    },
     [AttackStyleTypes.SLASHSWORD]: {
       [AttackStyle.ACCURATE]: ImageLoader.createImage(SwordChopImage),
       [AttackStyle.AGGRESSIVESLASH]: ImageLoader.createImage(SwordSlashImage),
@@ -222,7 +227,7 @@ export class AttackStylesController {
   }
 
   getWeaponXpDrops(style: AttackStyle, damage: number, npcMultiplier: number, category?: AttackStyleTypes): XpDrop[] {
-    const xpTypes = category === AttackStyleTypes.AXE && style === AttackStyle.ACCURATE
+    const xpTypes = (category === AttackStyleTypes.AXE || category === AttackStyleTypes.BULWARK) && style === AttackStyle.ACCURATE
       ? MELEE_ACCURATE
       : AttackStylesController.attackStyleXpType[style];
     return xpTypes.map(({ skill, multiplier: skillMultiplier }) => {

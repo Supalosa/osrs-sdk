@@ -26,4 +26,8 @@ export enum PlayerAnimationIndices {
   VenatorBowAttack = 23,
   ZombieAxeSlash = 24,
   ZombieAxeCrush = 25,
+  DinhsBulwarkIdle = 26,
+  DinhsBulwarkWalk = 27,
+  DinhsBulwarkRun = 28,
+  DinhsBulwarkBash = 29,
 }
