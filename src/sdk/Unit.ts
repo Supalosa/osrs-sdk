@@ -290,6 +290,17 @@ export abstract class Unit extends Renderable {
     return { guaranteedHit: true, maxDamage: true, consumeAfterDamage: true };
   }
 
+  private damageFraction = 0;
+
+  /** Whole damage for an average amount. The fraction left over counts towards the next hit on this unit. */
+  wholeDamage(average: number): number {
+    const total = average + this.damageFraction;
+    // Fractions that add up to a whole can fall just short of it.
+    const whole = Math.floor(total + 1e-9);
+    this.damageFraction = total - whole;
+    return whole;
+  }
+
   grantMaxDamageRollsOnNextIncomingAttack() {
     this.forceMaxDamageRollsOnNextIncomingAttack = true;
   }

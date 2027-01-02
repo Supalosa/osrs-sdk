@@ -9,7 +9,7 @@ import { Sound } from "../../sdk/utils/SoundCache";
 import { cacheSound } from "../../sdk/audio/CacheSoundEffects";
 import { CACHE_ASSETS } from "../../assets/CacheAssets";
 import { mergeProjectileOptions, ProjectileOptions } from "../../sdk/weapons/Projectile";
-import { AttackBonuses } from "../../sdk/gear/Weapon";
+import { AttackBonuses, Weapon } from "../../sdk/gear/Weapon";
 import { Unit } from "../../sdk/Unit";
 import { Pathing } from "../../sdk/Pathing";
 import { Mob } from "../../sdk/Mob";
@@ -140,6 +140,8 @@ export class BlackChinchompa extends RangedWeapon {
       const alreadyCastedOn: Unit[] = [to];
       const initialResult = super.attack(from, to, bonuses, options);
       if (initialResult) {
+        // The blast needs the main roll to hit, so its average scales with that chance.
+        const hitChance = Weapon.averagedDamage ? this.hitChance(from, to, bonuses) : undefined;
         this.aoe.forEach((point) => {
           Pathing.mobsAtAoeOffset(from.region, to, point).forEach((mob: Mob) => {
             if (alreadyCastedOn.length > this.maxConcurrentHits) {
@@ -151,7 +153,7 @@ export class BlackChinchompa extends RangedWeapon {
             alreadyCastedOn.push(mob);
             // HACK: chin gets massive accuracy bonus if main roll hits
             from.bonuses.attack.range += 100000;
-            super.attack(from, mob, bonuses, {
+            super.attack(from, mob, { ...bonuses, hitChance }, {
               ...options,
               visuals: { ...options.visuals, hidden: true },
             });

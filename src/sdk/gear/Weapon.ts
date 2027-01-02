@@ -41,9 +41,14 @@ export interface AttackBonuses {
   magicBaseSpellDamage?: number;
   effectivePrayers?: EffectivePrayers;
   isSpecialAttack?: boolean;
+  /** Averaged damage only: the chance to hit, when another target's roll decides it. */
+  hitChance?: number;
 }
 
 export class Weapon extends Equipment {
+  /** Every attack deals its hit chance times its average hit, instead of rolling either. */
+  static averagedDamage = false;
+
   damage: number;
   damageRoll: number;
   lastHitHit = false;
@@ -223,6 +228,11 @@ export class Weapon extends Equipment {
   }
 
   _rollAttack(from: Unit, to: Unit, bonuses: AttackBonuses) {
+    if (Weapon.averagedDamage) {
+      this.lastHitHit = true;
+      // A blocked hit must not use up the target's carried fraction.
+      return this.isBlockable(from, to, bonuses) ? 0 : to.wholeDamage(this.averageDamage(from, to, bonuses));
+    }
     this.lastHitHit = false;
     const modifiers = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
     const didHit = modifiers.guaranteedHit || Random.get() < this._hitChance(from, to, bonuses);
@@ -239,6 +249,35 @@ export class Weapon extends Equipment {
     // Raise low rolls only after the accuracy check. Keep zero-damage
     // spells and monster rolls unchanged, and leave mitigation to attack().
     return from.type === UnitTypes.PLAYER && maximum > 0 ? Math.max(this.minimumHit(from), rolled) : rolled;
+  }
+
+  /** The chance that an attack hits, including targets that are always hit. */
+  protected hitChance(from: Unit, to: Unit, bonuses: AttackBonuses): number {
+    if (bonuses.hitChance !== undefined) return bonuses.hitChance;
+    const { guaranteedHit } = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
+    return guaranteedHit ? 1 : this._hitChance(from, to, bonuses);
+  }
+
+  /** The mean of _rollAttack. */
+  private averageDamage(from: Unit, to: Unit, bonuses: AttackBonuses): number {
+    const { maxDamage, extraDamage = 0 } = to.incomingAttackRollModifiers({ attacker: from, weapon: this, bonuses });
+    const maximum = this._maxHit(from, to, bonuses);
+    let average = maximum;
+    if (!maxDamage) {
+      const minimum = from.type === UnitTypes.PLAYER && maximum > 0 ? this.minimumHit(from) : 0;
+      const rolls = this.damageRolls(to);
+      average = 0;
+      for (let damage = 0; damage <= maximum; damage++) {
+        const chance = ((damage + 1) / (maximum + 1)) ** rolls - (damage / (maximum + 1)) ** rolls;
+        average += Math.max(minimum, damage) * chance;
+      }
+    }
+    return this.hitChance(from, to, bonuses) * (average + extraDamage);
+  }
+
+  /** How many damage rolls an accurate hit keeps the highest of. */
+  protected damageRolls(to: Unit): number {
+    return 1;
   }
 
   protected minimumHit(from: Unit): number {

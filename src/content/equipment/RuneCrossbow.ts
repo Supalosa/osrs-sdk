@@ -3,7 +3,7 @@
 import InventImage from "../../assets/images/equipment/Rune_crossbow.png";
 import { Unit } from "../../sdk/Unit";
 import { RangedWeapon } from "../../sdk/weapons/RangedWeapon";
-import { AttackBonuses } from "../../sdk/gear/Weapon";
+import { AttackBonuses, Weapon } from "../../sdk/gear/Weapon";
 import { ItemName } from "../../sdk/ItemName";
 import { AttackStyleTypes, AttackStyle } from "../../sdk/AttackStylesController";
 import { Projectile } from "../../sdk/weapons/Projectile";
@@ -94,6 +94,7 @@ export class RuneCrossbow extends RangedWeapon {
     if (
       from.equipment.ammo &&
       from.equipment.ammo.itemName === ItemName.RUBY_BOLTS_E &&
+      !Weapon.averagedDamage && // Bolt effects have no average, so they never trigger.
       Random.get() < 0.066 &&
       from.currentStats.hitpoint - Math.floor(from.currentStats.hitpoint * 0.1) > 0
     ) {
@@ -106,6 +107,7 @@ export class RuneCrossbow extends RangedWeapon {
     } else if (
       from.equipment.ammo &&
       from.equipment.ammo.itemName === ItemName.DIAMOND_BOLTS_E &&
+      !Weapon.averagedDamage &&
       Random.get() < 0.11
     ) {
       this.damage = this.damageRoll = this._calculateHitDamage(from, to, bonuses);
